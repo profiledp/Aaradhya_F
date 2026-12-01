@@ -10,10 +10,10 @@
   <meta property="og:title" content="Aaradhya Mart | Fashion, Print & Kirana">
   <meta property="og:description" content="Shop clothing, custom prints and groceries online. Fast delivery in Azamgarh.">
   <meta property="og:image" content="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80">
-  <meta property="og:url" content="https://profiledp.github.io/Aaradhya_F/">
+  <meta property="og:url" content="https://aaradhyamart.netlify.app/">
   <meta name="theme-color" content="#10243b">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2310243b'/><text x='50' y='68' font-size='55' font-family='Georgia' fill='%23c5a36b' text-anchor='middle'>A</text></svg>">
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="/manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1558,7 +1558,7 @@
   closeBtn.addEventListener('click',function(){card.hidden=true;});
   window.addEventListener('appinstalled',function(){card.hidden=true; deferredInstallPrompt=null;});
   if('serviceWorker' in navigator){
-    window.addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js').catch(function(err){console.warn('PWA service worker registration failed:',err);});});
+    window.addEventListener('load',function(){navigator.serviceWorker.register('/service-worker.js', {scope: '/'}).catch(function(err){console.warn('PWA service worker registration failed:',err);});});
   }
 })();
 </script>
