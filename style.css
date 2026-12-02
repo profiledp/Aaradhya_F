@@ -1411,3 +1411,237 @@ img { max-width: 100%; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* ==========================================================
+   TRACK PAGE — MOBILE + DESKTOP RESPONSIVE FINISH
+   Scoped to .track-page to avoid changing other site pages.
+   ========================================================== */
+.track-page {
+  overflow-x: hidden;
+}
+.track-page main {
+  width: 100%;
+}
+.track-page .track-container {
+  width: min(600px, calc(100% - 32px));
+  margin: 32px auto;
+  padding: clamp(18px, 4vw, 30px);
+}
+.track-page .track-header h2 {
+  font-size: clamp(27px, 5vw, 38px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.track-page #trackOrderId {
+  min-width: 0;
+  width: 100%;
+}
+.track-page .result-box {
+  min-width: 0;
+  overflow: hidden;
+}
+.track-page .result-box h3 {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.25;
+}
+.track-page .result-box p {
+  overflow-wrap: anywhere;
+}
+.track-page .tracker-wrap {
+  min-width: 0;
+  padding: 0 8px;
+}
+.track-page .tracker-steps {
+  min-width: 0;
+}
+.track-page .step {
+  min-width: 0;
+}
+.track-page .step-label,
+.track-page .step-time {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.track-page .support-cta-box {
+  width: min(600px, calc(100% - 32px));
+  margin: 0 auto 32px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 650px) {
+  .track-page .site-header {
+    height: auto;
+    min-height: 70px;
+    padding: 10px 4%;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .track-page .site-header > div {
+    gap: 7px !important;
+    flex-wrap: nowrap;
+  }
+  .track-page .site-header .brand strong {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .track-page .site-header .brand small {
+    font-size: 7px;
+    letter-spacing: 1.5px;
+  }
+  .track-page .site-header .header-wa,
+  .track-page .site-header > div a {
+    padding: 10px 11px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+  .track-page .track-container {
+    width: calc(100% - 24px);
+    margin: 16px auto 22px;
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+  .track-page .track-header {
+    margin-bottom: 24px;
+  }
+  .track-page .track-icon-box {
+    width: 70px;
+    height: 70px;
+  }
+  .track-page .track-icon-box svg {
+    width: 34px;
+    height: 34px;
+  }
+  .track-page .track-header p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .track-page .track-form-group input {
+    min-height: 48px;
+    font-size: 16px; /* prevents iOS/Android browser zoom on focus */
+  }
+  .track-page .btn-track {
+    min-height: 50px;
+    font-size: 15px;
+  }
+  .track-page .result-box {
+    margin-top: 22px;
+    padding: 16px 13px;
+  }
+  .track-page .result-box h3 {
+    font-size: clamp(17px, 4.5vw, 21px);
+  }
+  .track-page .result-box p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* Five equal columns: all delivery milestones remain visible on phones. */
+  .track-page .tracker-wrap {
+    padding: 0;
+    margin-top: 26px;
+  }
+  .track-page .tracker-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    overflow: visible;
+    padding: 0 0 8px;
+    margin-bottom: 14px;
+  }
+  .track-page .step {
+    width: auto;
+    min-width: 0;
+    padding: 0 1px;
+  }
+  .track-page .step-icon {
+    width: 30px;
+    height: 30px;
+    border-width: 2px;
+    font-size: 12px;
+  }
+  .track-page .tracker-steps::before,
+  .track-page .tracker-progress-line {
+    top: 13px;
+    height: 3px;
+  }
+  .track-page .step-label {
+    margin-top: 8px;
+    font-size: clamp(8px, 2.25vw, 9px);
+    line-height: 1.2;
+    min-height: 22px;
+  }
+  .track-page .step-time {
+    font-size: clamp(7px, 1.9vw, 8px);
+    line-height: 1.2;
+    margin-top: 4px;
+  }
+  .track-page .tracker-delivery-truck {
+    top: -25px;
+    font-size: 18px;
+  }
+  .track-page .cancelled-banner {
+    padding: 13px 10px;
+  }
+  .track-page .cancel-reason-card {
+    padding: 12px;
+    text-align: left;
+  }
+  .track-page .support-cta-box {
+    width: calc(100% - 24px);
+    padding: 21px 16px;
+    margin-bottom: 24px;
+  }
+  .track-page .support-cta-box .support-btns {
+    flex-direction: column;
+  }
+  .track-page .support-cta-box .support-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .track-page .policy-card {
+    padding: 16px 13px;
+  }
+}
+
+@media (max-width: 380px) {
+  .track-page .site-header {
+    align-items: center;
+  }
+  .track-page .site-header .brand {
+    gap: 7px;
+  }
+  .track-page .site-header .brand-mark {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+  .track-page .site-header .brand strong {
+    font-size: 11px;
+    letter-spacing: .7px;
+  }
+  .track-page .site-header .brand small {
+    font-size: 6px;
+    letter-spacing: 1px;
+  }
+  .track-page .site-header > div a {
+    padding: 9px 8px !important;
+    font-size: 10px !important;
+  }
+  .track-page .track-container {
+    width: calc(100% - 16px);
+    padding: 17px 12px;
+  }
+  .track-page .tracker-wrap {
+    margin-left: -2px;
+    margin-right: -2px;
+  }
+}
+
+@media (min-width: 651px) {
+  .track-page .track-container {
+    width: min(600px, calc(100% - 40px));
+  }
+}
