@@ -168,6 +168,35 @@
     .cancel-dismiss{border:1px solid #cbd5e1;background:#fff;color:#334155}
     .cancel-hint{font-size:11px;color:#64748b;margin-top:6px}
     @media(max-width:520px){.cancel-modal{padding:19px;border-radius:16px}.cancel-size-options{grid-template-columns:repeat(3,minmax(0,1fr))}.cancel-modal-actions{flex-direction:column-reverse}}
+
+    /* Mobile product manager: card layout instead of squeezed desktop table */
+    .mobile-product-cards { display:none; }
+    .admin-products-table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .admin-products-table-wrap .admin-table { min-width:760px; }
+    @media (max-width:680px) {
+      #tab-products .admin-panel { padding:16px; overflow:hidden; }
+      #tab-products .admin-panel > div:first-child { align-items:stretch !important; }
+      #tab-products #adminSearchInput { width:100% !important; max-width:none; min-height:44px; box-sizing:border-box; }
+      #tab-products .admin-store-tabs { gap:8px; padding:0 0 10px; }
+      #tab-products .admin-tab { flex:0 0 auto; padding:9px 14px; }
+      .admin-products-table-wrap { display:none; }
+      .mobile-product-cards { display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px; }
+      .mobile-product-card { background:#fff; border:1px solid #e5eaf0; border-radius:14px; padding:13px; box-shadow:0 3px 12px rgba(16,36,59,.05); min-width:0; }
+      .mobile-product-card-head { display:flex; align-items:center; gap:12px; min-width:0; }
+      .mobile-product-card-head img { width:68px; height:68px; flex:0 0 68px; object-fit:cover; border-radius:10px; background:#f1f5f9; }
+      .mobile-product-card-title { min-width:0; flex:1; }
+      .mobile-product-card-title strong { display:block; color:#10243b; font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
+      .mobile-product-card-title small { display:inline-block; margin-top:5px; color:#64748b; font-size:11px; overflow-wrap:anywhere; }
+      .mobile-product-store { display:inline-block; margin-top:6px; padding:3px 8px; border-radius:20px; background:#eef2f7; color:#334155; font-size:10px; font-weight:800; }
+      .mobile-product-meta { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:13px; padding-top:11px; border-top:1px solid #edf1f5; }
+      .mobile-product-meta label { display:block; color:#64748b; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; margin-bottom:5px; }
+      .mobile-product-meta strong { color:#10243b; font-size:14px; }
+      .mobile-stock-input { width:100%; max-width:110px; min-height:38px; box-sizing:border-box; padding:7px 9px; text-align:center; border:1px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:14px; }
+      .mobile-product-actions { display:flex; gap:9px; margin-top:12px; }
+      .mobile-product-actions button { flex:1; min-height:40px; border-radius:8px; font-size:12px; }
+      .mobile-product-empty { padding:24px 12px; text-align:center; color:#64748b; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; }
+    }
+
   </style>
 </head>
 <body>
@@ -285,10 +314,13 @@
           <button class="admin-tab" data-store="Kirana" onclick="filterAdminTable('Kirana', this)">🛒 Kirana</button>
         </div>
 
-        <table class="admin-table">
-          <thead><tr><th>Image</th><th>Store</th><th>Product ID</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
-          <tbody id="productRows"></tbody>
-        </table>
+        <div class="admin-products-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Image</th><th>Store</th><th>Product ID</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="productRows"></tbody>
+          </table>
+        </div>
+        <div id="mobileProductCards" class="mobile-product-cards" aria-live="polite"></div>
       </div>
     </div>
 
@@ -560,9 +592,38 @@
 
       const tbody = document.getElementById("productRows");
 
+      const mobileCards = document.getElementById("mobileProductCards");
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 20px; color: #777;">No products found matching your criteria.</td></tr>`;
+        if (mobileCards) mobileCards.innerHTML = `<div class="mobile-product-empty">No products found matching your criteria.</div>`;
         return;
+      }
+
+      if (mobileCards) {
+        const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
+        mobileCards.innerHTML = filtered.map(p => {
+          const imgs = p.images && p.images.length ? p.images : (p.image ? [p.image] : []);
+          const thumb = imgs[0] || "https://placehold.co/80x80?text=?";
+          const stock = Number(p.stock) || 0;
+          return `<article class="mobile-product-card">
+            <div class="mobile-product-card-head">
+              <img src="${esc(thumb)}" alt="${esc(p.name || 'Product')}" onerror="this.src='https://placehold.co/80x80?text=?'">
+              <div class="mobile-product-card-title">
+                <strong>${esc(p.name || 'Unnamed product')}</strong>
+                <small>${esc(p.productId || p.id)}</small>
+                <span class="mobile-product-store">${esc(p.store || 'Store not set')}</span>
+              </div>
+            </div>
+            <div class="mobile-product-meta">
+              <div><label>Selling Price</label><strong>₹${esc(p.price)}</strong></div>
+              <div><label>Stock Quantity</label><input type="number" min="0" class="mobile-stock-input stock-input ${stock <= 5 ? 'stock-low' : ''}" value="${stock}" data-stock-id="${esc(p.id)}" aria-label="Stock for ${esc(p.name || 'product')}"></div>
+            </div>
+            <div class="mobile-product-actions">
+              <button type="button" class="btn btn-primary" data-edit="${esc(p.id)}">Edit Product</button>
+              <button type="button" class="btn btn-danger" onclick="openDeleteModal('product', '${esc(p.id)}')">Delete</button>
+            </div>
+          </article>`;
+        }).join("");
       }
 
       tbody.innerHTML = filtered.map(p => {
