@@ -734,7 +734,7 @@
               <span>${o.orderId} - ${o.customerName}</span>
               <div style="display:flex; gap:5px;">
                 <button class="btn-outline" onclick="openReceipt('${d.id}')">🧾 Receipt</button>
-                <select class="status-select ${statusClass}" onchange="updateOrder('${d.id}', this.value, this)">
+                <select class="status-select ${statusClass}" data-current-status="${o.status || 'Pending'}" onchange="updateOrder('${d.id}', this.value, this)">
                   <option value="Pending" ${o.status==='Pending'?'selected':''}>🟡 Pending</option>
                   <option value="Confirmed" ${o.status==='Confirmed'?'selected':''}>🔵 Confirmed</option>
                   <option value="Packed" ${o.status==='Packed'?'selected':''}>📦 Packed</option>
@@ -750,6 +750,7 @@
             <p><strong>Address:</strong> ${o.address}</p>
             <p><strong>Products:</strong><br> ${itemsStr}</p>
             <p><strong>Total:</strong> ₹${o.totalAmount} | <strong>Payment:</strong> ${o.paymentMode}</p>
+            ${o.status === 'Cancelled' && o.cancellationReason ? `<p style="padding:10px;background:#fff1f2;border-left:3px solid #e11d48;border-radius:6px;"><strong>Cancellation Reason:</strong> ${dashboardEscape(o.cancellationReason)}</p>` : ''}
           </div>`;
       }).join("");
     }
@@ -787,7 +788,16 @@
     // A cancellation restores stock only if this order previously deducted it.
     // All product stock updates and the order flag/status are committed atomically.
     window.updateOrder = async (id, newStatus, sel) => {
-      const previousValue = sel.value;
+      const previousValue = sel.dataset.currentStatus || "Pending";
+      let cancellationReason = "";
+      if (newStatus === "Cancelled") {
+        cancellationReason = (window.prompt("Order cancel karne ka reason likhna zaroori hai:") || "").trim();
+        if (!cancellationReason) {
+          sel.value = previousValue;
+          showToast("Cancellation reason required. Order status was not changed.", "error");
+          return;
+        }
+      }
       try {
         sel.disabled = true;
         const orderRef = doc(db, "orders", id);
@@ -798,7 +808,7 @@
           const oldStatus = orderData.status || "Pending";
           if (oldStatus === newStatus) return;
 
-          // Keep public order-tracking record synchronized with Admin status.
+          // Keep the customer-facing tracking record in sync with Admin status and reason.
           const trackingRef = orderData.orderId ? doc(db, "orderTracking", orderData.orderId) : null;
           const trackingSnap = trackingRef ? await transaction.get(trackingRef) : null;
 
@@ -832,8 +842,9 @@
                 }
               }
             }
-            for (const product of productRefs) {
-              const currentStock = Number(productSnaps[productRefs.indexOf(product)].data().stock || 0);
+            for (let i = 0; i < productRefs.length; i++) {
+              const product = productRefs[i];
+              const currentStock = Number(productSnaps[i].data().stock || 0);
               transaction.update(product.ref, { stock: currentStock + (shouldDeduct ? -product.qty : product.qty) });
             }
           }
@@ -844,15 +855,26 @@
           const updates = { status: newStatus, statusHistory: history };
           if (shouldDeduct) updates.stockDeducted = true;
           if (shouldRestock) updates.stockDeducted = false;
+          if (newStatus === "Cancelled") updates.cancellationReason = cancellationReason;
+          else if (oldStatus === "Cancelled") updates.cancellationReason = "";
           transaction.update(orderRef, updates);
+
           if (trackingRef) {
             const trackingData = trackingSnap && trackingSnap.exists() ? trackingSnap.data() : {};
             const trackingHistory = { ...(trackingData.statusHistory || orderData.statusHistory || {}), [newStatus]: timeStr };
-            transaction.set(trackingRef, { orderId: orderData.orderId, status: newStatus, statusHistory: trackingHistory }, { merge: true });
+            const trackingUpdates = {
+              orderId: orderData.orderId,
+              orderDate: orderData.orderDate || trackingData.orderDate || "",
+              status: newStatus,
+              statusHistory: trackingHistory,
+              cancellationReason: newStatus === "Cancelled" ? cancellationReason : ""
+            };
+            transaction.set(trackingRef, trackingUpdates, { merge: true });
           }
         });
+        sel.dataset.currentStatus = newStatus;
         sel.className = `status-select status-${newStatus.replace(/\s+/g, '')}`;
-        showToast("Status Updated! Stock adjusted only when Confirmed.");
+        showToast(newStatus === "Cancelled" ? "Order cancelled and reason saved for customer." : "Status Updated! Stock adjusted only when Confirmed.");
         if (typeof loadOrders === "function") loadOrders();
       } catch (error) {
         console.error("Order status / stock update error:", error);
