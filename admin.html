@@ -146,6 +146,28 @@
       border: 2px solid var(--gold);
     }
     .custom-premium-toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Professional store-aware cancellation modal */
+    .cancel-modal-overlay{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,20,35,.62);backdrop-filter:blur(5px)}
+    .cancel-modal-overlay.active{display:flex}
+    .cancel-modal{width:min(100%,520px);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.28);border:1px solid #e7edf4}
+    .cancel-modal-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
+    .cancel-modal-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#fff1f2;color:#be123c;display:grid;place-items:center;font-size:22px}
+    .cancel-modal h3{margin:0 0 5px;color:#10243b;font-size:21px}
+    .cancel-modal .sub{margin:0;color:#64748b;font-size:13px;line-height:1.5}
+    .cancel-field{margin:14px 0}
+    .cancel-field label{display:block;font-size:12px;font-weight:700;color:#334155;margin:0 0 7px}
+    .cancel-field select,.cancel-field textarea{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #d7dee8;border-radius:10px;background:#fff;color:#172337;font:14px Arial,sans-serif;outline:none}
+    .cancel-field select:focus,.cancel-field textarea:focus{border-color:#31577e;box-shadow:0 0 0 3px rgba(49,87,126,.12)}
+    .cancel-size-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .cancel-size-options button{padding:10px 6px;border:1px solid #d7dee8;border-radius:9px;background:#fff;color:#334155;font-weight:700;cursor:pointer}
+    .cancel-size-options button.selected{background:#10243b;color:#fff;border-color:#10243b}
+    .cancel-modal-actions{display:flex;gap:10px;margin-top:20px}
+    .cancel-modal-actions button{flex:1;min-height:44px;border-radius:10px;font-weight:700;cursor:pointer}
+    .cancel-confirm{border:0;background:#a61b2b;color:#fff}
+    .cancel-dismiss{border:1px solid #cbd5e1;background:#fff;color:#334155}
+    .cancel-hint{font-size:11px;color:#64748b;margin-top:6px}
+    @media(max-width:520px){.cancel-modal{padding:19px;border-radius:16px}.cancel-size-options{grid-template-columns:repeat(3,minmax(0,1fr))}.cancel-modal-actions{flex-direction:column-reverse}}
   </style>
 </head>
 <body>
@@ -332,6 +354,22 @@
           <div class="form-field full"><button type="submit" class="btn btn-primary">SAVE SETTINGS</button></div>
         </form>
       </div>
+    </div>
+  </div>
+
+
+  <div class="cancel-modal-overlay" id="cancelOrderModal" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+    <div class="cancel-modal">
+      <div class="cancel-modal-head">
+        <div class="cancel-modal-icon">!</div>
+        <div><h3 id="cancelModalTitle">Cancel Order</h3><p class="sub" id="cancelModalSubtitle">Select a store-specific reason. The customer will see this reason on Track Your Order.</p></div>
+      </div>
+      <div class="cancel-field"><label for="cancelStoreDisplay">STORE</label><select id="cancelStoreDisplay" disabled><option>Detecting store…</option></select><div class="cancel-hint">Store is detected from the order details.</div></div>
+      <div class="cancel-field"><label for="cancelReasonSelect">CANCELLATION REASON <span style="color:#dc2626">*</span></label><select id="cancelReasonSelect" required><option value="">Select a reason</option></select></div>
+      <div class="cancel-field" id="cancelSizeField" hidden><label>PRODUCT SIZE (IF APPLICABLE)</label><div class="cancel-size-options" id="cancelSizeOptions"></div><div class="cancel-hint">Select the size related to this cancellation, if known.</div></div>
+      <div class="cancel-field" id="cancelOtherField" hidden><label for="cancelOtherDetails">PLEASE SPECIFY <span style="color:#dc2626">*</span></label><textarea id="cancelOtherDetails" rows="3" maxlength="300" placeholder="Write the specific cancellation reason…"></textarea></div>
+      <div class="cancel-field"><label for="cancelExtraDetails">ADDITIONAL DETAILS (OPTIONAL)</label><textarea id="cancelExtraDetails" rows="2" maxlength="300" placeholder="Any helpful detail for the customer…"></textarea></div>
+      <div class="cancel-modal-actions"><button type="button" class="cancel-dismiss" id="cancelModalClose">Go Back</button><button type="button" class="cancel-confirm" id="confirmCancelOrder">Confirm Cancellation</button></div>
     </div>
   </div>
 
@@ -734,7 +772,7 @@
               <span>${o.orderId} - ${o.customerName}</span>
               <div style="display:flex; gap:5px;">
                 <button class="btn-outline" onclick="openReceipt('${d.id}')">🧾 Receipt</button>
-                <select class="status-select ${statusClass}" data-current-status="${o.status || 'Pending'}" onchange="updateOrder('${d.id}', this.value, this)">
+                <select class="status-select ${statusClass}" data-previous-status="${o.status || 'Pending'}" onchange="handleOrderStatusChange('${d.id}', this)">
                   <option value="Pending" ${o.status==='Pending'?'selected':''}>🟡 Pending</option>
                   <option value="Confirmed" ${o.status==='Confirmed'?'selected':''}>🔵 Confirmed</option>
                   <option value="Packed" ${o.status==='Packed'?'selected':''}>📦 Packed</option>
@@ -750,7 +788,6 @@
             <p><strong>Address:</strong> ${o.address}</p>
             <p><strong>Products:</strong><br> ${itemsStr}</p>
             <p><strong>Total:</strong> ₹${o.totalAmount} | <strong>Payment:</strong> ${o.paymentMode}</p>
-            ${o.status === 'Cancelled' && o.cancellationReason ? `<p style="padding:10px;background:#fff1f2;border-left:3px solid #e11d48;border-radius:6px;"><strong>Cancellation Reason:</strong> ${dashboardEscape(o.cancellationReason)}</p>` : ''}
           </div>`;
       }).join("");
     }
@@ -784,20 +821,112 @@
       loadOrders();
     };
 
+    // Store-specific cancellation reasons. Store is inferred from order/item metadata or product ID prefix.
+    const CANCEL_REASONS = {
+      Fashion: ["Product Out of Stock", "Selected Size Not Available", "Selected Colour Not Available", "Brand / Design Not Available", "Customer Requested Cancellation", "Other Reason"],
+      Print: ["Printing Material Not Available", "Artwork / Design Issue", "Customization Details Incomplete", "Production Delay", "Customer Approval Pending", "Customer Requested Cancellation", "Other Reason"],
+      Kirana: ["Item Out of Stock", "Selected Brand Not Available", "Required Quantity Not Available", "Substitute Product Not Approved", "Product Quality Issue", "Customer Requested Cancellation", "Other Reason"]
+    };
+    let pendingCancellation = null;
+    let selectedCancelSize = "";
+    function inferOrderStore(order) {
+      const direct = String(order.store || order.storeName || "").toLowerCase();
+      if (direct.includes("fashion")) return "Fashion";
+      if (direct.includes("print")) return "Print";
+      if (direct.includes("kirana")) return "Kirana";
+      const items = Array.isArray(order.items) ? order.items : [];
+      for (const item of items) {
+        const s = String(item.store || item.storeName || item.productStore || "").toLowerCase();
+        if (s.includes("fashion")) return "Fashion";
+        if (s.includes("print")) return "Print";
+        if (s.includes("kirana")) return "Kirana";
+        const pid = String(item.productId || item.productID || item.id || "").toUpperCase();
+        if (pid.startsWith("AF-")) return "Fashion";
+        if (pid.startsWith("AP-")) return "Print";
+        if (pid.startsWith("AK-")) return "Kirana";
+      }
+      return "Other";
+    }
+    function closeCancellationModal(restore = true) {
+      const modal = document.getElementById("cancelOrderModal");
+      if (restore && pendingCancellation?.select) pendingCancellation.select.value = pendingCancellation.previousStatus;
+      modal.classList.remove("active");
+      pendingCancellation = null;
+      selectedCancelSize = "";
+    }
+    function populateCancelReasons(store) {
+      const select = document.getElementById("cancelReasonSelect");
+      const options = CANCEL_REASONS[store] || ["Product / Service Not Available", "Customer Requested Cancellation", "Payment / Order Detail Issue", "Other Reason"];
+      select.innerHTML = '<option value="">Select a reason</option>' + options.map(r => `<option value="${r}">${r}</option>`).join("");
+    }
+    function setupCancelSizeOptions() {
+      const wrap = document.getElementById("cancelSizeOptions");
+      const sizes = ["XS","S","M","L","XL","XXL","3XL","4XL","Free Size","Other"];
+      wrap.innerHTML = sizes.map(s => `<button type="button" data-size="${s}" aria-pressed="false">${s}</button>`).join("");
+      wrap.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+        selectedCancelSize = selectedCancelSize === btn.dataset.size ? "" : btn.dataset.size;
+        wrap.querySelectorAll("button").forEach(b => { const active = b.dataset.size === selectedCancelSize; b.classList.toggle("selected", active); b.setAttribute("aria-pressed", String(active)); });
+      }));
+    }
+    window.handleOrderStatusChange = async function(id, select) {
+      const nextStatus = select.value;
+      if (nextStatus === "Cancelled") {
+        try {
+          const snap = await getDoc(doc(db, "orders", id));
+          if (!snap.exists()) throw new Error("Order not found.");
+          const order = snap.data();
+          const store = inferOrderStore(order);
+          pendingCancellation = { id, select, previousStatus: select.dataset.previousStatus || order.status || "Pending", store };
+          document.getElementById("cancelStoreDisplay").innerHTML = `<option>${store === "Other" ? "Store not identified" : store}</option>`;
+          populateCancelReasons(store);
+          document.getElementById("cancelReasonSelect").value = "";
+          document.getElementById("cancelOtherDetails").value = "";
+          document.getElementById("cancelExtraDetails").value = "";
+          document.getElementById("cancelOtherField").hidden = true;
+          const showSize = store === "Fashion" && (Array.isArray(order.items) ? order.items : []).some(i => i.size || i.sizes);
+          document.getElementById("cancelSizeField").hidden = store !== "Fashion";
+          setupCancelSizeOptions();
+          document.getElementById("cancelOrderModal").classList.add("active");
+        } catch (error) {
+          showToast(error.message || "Could not open cancellation form.", "error");
+          select.value = select.dataset.previousStatus || "Pending";
+        }
+        return;
+      }
+      await updateOrder(id, nextStatus, select);
+      select.dataset.previousStatus = nextStatus;
+    };
+    document.getElementById("cancelReasonSelect").addEventListener("change", e => {
+      document.getElementById("cancelOtherField").hidden = e.target.value !== "Other Reason";
+    });
+    document.getElementById("cancelModalClose").addEventListener("click", () => closeCancellationModal(true));
+    document.getElementById("cancelOrderModal").addEventListener("click", e => { if (e.target.id === "cancelOrderModal") closeCancellationModal(true); });
+    document.getElementById("confirmCancelOrder").addEventListener("click", async () => {
+      if (!pendingCancellation) return;
+      const reason = document.getElementById("cancelReasonSelect").value;
+      const other = document.getElementById("cancelOtherDetails").value.trim();
+      const extra = document.getElementById("cancelExtraDetails").value.trim();
+      if (!reason) { showToast("Please select a cancellation reason.", "error"); return; }
+      if (reason === "Other Reason" && !other) { showToast("Please specify the reason.", "error"); document.getElementById("cancelOtherDetails").focus(); return; }
+      const details = reason === "Other Reason" ? other : extra;
+      const meta = { reason, details, store: pendingCancellation.store, size: selectedCancelSize };
+      const { id, select } = pendingCancellation;
+      const confirmBtn = document.getElementById("confirmCancelOrder");
+      confirmBtn.disabled = true; confirmBtn.textContent = "Saving…";
+      try {
+        await updateOrder(id, "Cancelled", select, meta);
+        select.dataset.previousStatus = "Cancelled";
+        closeCancellationModal(false);
+      } finally {
+        confirmBtn.disabled = false; confirmBtn.textContent = "Confirm Cancellation";
+      }
+    });
+
     // Stock is deducted exactly once when an order moves to Confirmed.
     // A cancellation restores stock only if this order previously deducted it.
     // All product stock updates and the order flag/status are committed atomically.
-    window.updateOrder = async (id, newStatus, sel) => {
-      const previousValue = sel.dataset.currentStatus || "Pending";
-      let cancellationReason = "";
-      if (newStatus === "Cancelled") {
-        cancellationReason = (window.prompt("Order cancel karne ka reason likhna zaroori hai:") || "").trim();
-        if (!cancellationReason) {
-          sel.value = previousValue;
-          showToast("Cancellation reason required. Order status was not changed.", "error");
-          return;
-        }
-      }
+    window.updateOrder = async (id, newStatus, sel, cancellation = null) => {
+      const previousValue = sel.dataset.previousStatus || "Pending";
       try {
         sel.disabled = true;
         const orderRef = doc(db, "orders", id);
@@ -808,7 +937,7 @@
           const oldStatus = orderData.status || "Pending";
           if (oldStatus === newStatus) return;
 
-          // Keep the customer-facing tracking record in sync with Admin status and reason.
+          // Keep public order-tracking record synchronized with Admin status.
           const trackingRef = orderData.orderId ? doc(db, "orderTracking", orderData.orderId) : null;
           const trackingSnap = trackingRef ? await transaction.get(trackingRef) : null;
 
@@ -842,9 +971,8 @@
                 }
               }
             }
-            for (let i = 0; i < productRefs.length; i++) {
-              const product = productRefs[i];
-              const currentStock = Number(productSnaps[i].data().stock || 0);
+            for (const product of productRefs) {
+              const currentStock = Number(productSnaps[productRefs.indexOf(product)].data().stock || 0);
               transaction.update(product.ref, { stock: currentStock + (shouldDeduct ? -product.qty : product.qty) });
             }
           }
@@ -853,28 +981,33 @@
           const timeStr = now.toLocaleString("en-IN", { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
           const history = { ...(orderData.statusHistory || {}), [newStatus]: timeStr };
           const updates = { status: newStatus, statusHistory: history };
+          if (newStatus === "Cancelled") {
+            if (!cancellation || !cancellation.reason) throw new Error("Please select a cancellation reason.");
+            updates.cancellationReason = cancellation.reason;
+            updates.cancellationDetails = cancellation.details || "";
+            updates.cancellationStore = cancellation.store || "";
+            updates.cancellationSize = cancellation.size || "";
+            updates.cancelledAt = timeStr;
+          }
           if (shouldDeduct) updates.stockDeducted = true;
           if (shouldRestock) updates.stockDeducted = false;
-          if (newStatus === "Cancelled") updates.cancellationReason = cancellationReason;
-          else if (oldStatus === "Cancelled") updates.cancellationReason = "";
           transaction.update(orderRef, updates);
-
           if (trackingRef) {
             const trackingData = trackingSnap && trackingSnap.exists() ? trackingSnap.data() : {};
             const trackingHistory = { ...(trackingData.statusHistory || orderData.statusHistory || {}), [newStatus]: timeStr };
-            const trackingUpdates = {
-              orderId: orderData.orderId,
-              orderDate: orderData.orderDate || trackingData.orderDate || "",
-              status: newStatus,
-              statusHistory: trackingHistory,
-              cancellationReason: newStatus === "Cancelled" ? cancellationReason : ""
-            };
+            const trackingUpdates = { orderId: orderData.orderId, status: newStatus, statusHistory: trackingHistory };
+            if (newStatus === "Cancelled" && cancellation) {
+              trackingUpdates.cancellationReason = cancellation.reason;
+              trackingUpdates.cancellationDetails = cancellation.details || "";
+              trackingUpdates.cancellationStore = cancellation.store || "";
+              trackingUpdates.cancellationSize = cancellation.size || "";
+              trackingUpdates.cancelledAt = timeStr;
+            }
             transaction.set(trackingRef, trackingUpdates, { merge: true });
           }
         });
-        sel.dataset.currentStatus = newStatus;
         sel.className = `status-select status-${newStatus.replace(/\s+/g, '')}`;
-        showToast(newStatus === "Cancelled" ? "Order cancelled and reason saved for customer." : "Status Updated! Stock adjusted only when Confirmed.");
+        showToast("Status Updated! Stock adjusted only when Confirmed.");
         if (typeof loadOrders === "function") loadOrders();
       } catch (error) {
         console.error("Order status / stock update error:", error);
