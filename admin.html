@@ -396,7 +396,7 @@
         <div class="cancel-modal-icon">!</div>
         <div><h3 id="cancelModalTitle">Cancel Order</h3><p class="sub" id="cancelModalSubtitle">Select a store-specific reason. The customer will see this reason on Track Your Order.</p></div>
       </div>
-      <div class="cancel-field"><label for="cancelStoreDisplay">STORE</label><select id="cancelStoreDisplay" disabled><option>Detecting store…</option></select><div class="cancel-hint">Store is detected from the order details.</div></div>
+      <div class="cancel-field"><label for="cancelStoreDisplay">STORE</label><select id="cancelStoreDisplay"><option value="">Detecting store…</option></select><div class="cancel-hint" id="cancelStoreHint">Store is detected from the order details. If the order contains products from multiple stores, select the store for this cancellation.</div></div>
       <div class="cancel-field"><label for="cancelReasonSelect">CANCELLATION REASON <span style="color:#dc2626">*</span></label><select id="cancelReasonSelect" required><option value="">Select a reason</option></select></div>
       <div class="cancel-field" id="cancelSizeField" hidden><label>PRODUCT SIZE (IF APPLICABLE)</label><div class="cancel-size-options" id="cancelSizeOptions"></div><div class="cancel-hint">Select the size related to this cancellation, if known.</div></div>
       <div class="cancel-field" id="cancelOtherField" hidden><label for="cancelOtherDetails">PLEASE SPECIFY <span style="color:#dc2626">*</span></label><textarea id="cancelOtherDetails" rows="3" maxlength="300" placeholder="Write the specific cancellation reason…"></textarea></div>
@@ -882,7 +882,7 @@
       loadOrders();
     };
 
-    // Store-specific cancellation reasons. Store is inferred from order/item metadata or product ID prefix.
+    // Store-specific cancellation reasons. Resolve legacy product IDs against the products collection too.
     const CANCEL_REASONS = {
       Fashion: ["Product Out of Stock", "Selected Size Not Available", "Selected Colour Not Available", "Brand / Design Not Available", "Customer Requested Cancellation", "Other Reason"],
       Print: ["Printing Material Not Available", "Artwork / Design Issue", "Customization Details Incomplete", "Production Delay", "Customer Approval Pending", "Customer Requested Cancellation", "Other Reason"],
@@ -890,23 +890,67 @@
     };
     let pendingCancellation = null;
     let selectedCancelSize = "";
-    function inferOrderStore(order) {
-      const direct = String(order.store || order.storeName || "").toLowerCase();
-      if (direct.includes("fashion")) return "Fashion";
-      if (direct.includes("print")) return "Print";
-      if (direct.includes("kirana")) return "Kirana";
+    function normalizeStore(value) {
+      const s = String(value || "").trim().toLowerCase();
+      if (s.includes("fashion")) return "Fashion";
+      if (s.includes("print")) return "Print";
+      if (s.includes("kirana")) return "Kirana";
+      return "";
+    }
+    function storeFromProductId(value) {
+      const id = String(value || "").trim().toUpperCase();
+      if (id.startsWith("AF-")) return "Fashion";
+      if (id.startsWith("AP-")) return "Print";
+      if (id.startsWith("AK-")) return "Kirana";
+      return "";
+    }
+    async function inferOrderStores(order) {
+      const found = new Set();
+      const direct = normalizeStore(order.store || order.storeName || order.shop || order.shopName);
+      if (direct) found.add(direct);
       const items = Array.isArray(order.items) ? order.items : [];
+      const unresolved = [];
       for (const item of items) {
-        const s = String(item.store || item.storeName || item.productStore || "").toLowerCase();
-        if (s.includes("fashion")) return "Fashion";
-        if (s.includes("print")) return "Print";
-        if (s.includes("kirana")) return "Kirana";
-        const pid = String(item.productId || item.productID || item.id || "").toUpperCase();
-        if (pid.startsWith("AF-")) return "Fashion";
-        if (pid.startsWith("AP-")) return "Print";
-        if (pid.startsWith("AK-")) return "Kirana";
+        const itemStore = normalizeStore(item.store || item.storeName || item.productStore || item.shop || item.shopName);
+        if (itemStore) { found.add(itemStore); continue; }
+        const prefixStore = storeFromProductId(item.productId || item.productID || item.id);
+        if (prefixStore) { found.add(prefixStore); continue; }
+        unresolved.push(item);
       }
-      return "Other";
+      // Legacy orders often store a generated product document ID (P...) rather than AF/AP/AK.
+      // First try direct document lookups, then match the productId/name against the catalogue.
+      for (const item of unresolved) {
+        const candidates = [...new Set([item.id, item.productId, item.productID].filter(Boolean).map(String))];
+        for (const candidate of candidates) {
+          try {
+            const productSnap = await getDoc(doc(db, "products", candidate));
+            if (productSnap.exists()) {
+              const product = productSnap.data();
+              const store = normalizeStore(product.store || product.storeName);
+              if (store) found.add(store);
+            }
+          } catch (err) { console.warn("Could not resolve product store by document ID:", candidate, err); }
+        }
+      }
+      if (unresolved.length && found.size < 3) {
+        try {
+          const productsSnap = await getDocs(collection(db, "products"));
+          for (const item of unresolved) {
+            const ids = new Set([item.id, item.productId, item.productID].filter(Boolean).map(String));
+            const name = String(item.name || item.productName || "").trim().toLowerCase();
+            for (const productDoc of productsSnap.docs) {
+              const product = productDoc.data();
+              const idMatch = ids.has(productDoc.id) || ids.has(String(product.productId || ""));
+              const nameMatch = name && name === String(product.name || product.title || "").trim().toLowerCase();
+              if (idMatch || nameMatch) {
+                const store = normalizeStore(product.store || product.storeName);
+                if (store) found.add(store);
+              }
+            }
+          }
+        } catch (err) { console.warn("Could not resolve order store from product catalogue:", err); }
+      }
+      return [...found];
     }
     function closeCancellationModal(restore = true) {
       const modal = document.getElementById("cancelOrderModal");
@@ -936,16 +980,21 @@
           const snap = await getDoc(doc(db, "orders", id));
           if (!snap.exists()) throw new Error("Order not found.");
           const order = snap.data();
-          const store = inferOrderStore(order);
-          pendingCancellation = { id, select, previousStatus: select.dataset.previousStatus || order.status || "Pending", store };
-          document.getElementById("cancelStoreDisplay").innerHTML = `<option>${store === "Other" ? "Store not identified" : store}</option>`;
-          populateCancelReasons(store);
+          const stores = await inferOrderStores(order);
+          const storeSelect = document.getElementById("cancelStoreDisplay");
+          if (!stores.length) {
+            throw new Error("Is order ka Store identify nahi ho paaya. Products collection mein item ke store field / product ID ko verify karein. Order cancel nahi kiya gaya.");
+          }
+          pendingCancellation = { id, select, previousStatus: select.dataset.previousStatus || order.status || "Pending", stores, order };
+          storeSelect.innerHTML = stores.map(store => `<option value="${store}">${store}</option>`).join("");
+          storeSelect.disabled = stores.length === 1;
+          storeSelect.value = stores[0];
+          document.getElementById("cancelStoreHint").textContent = stores.length > 1 ? "This order contains items from multiple stores. Choose which store's cancellation reason applies." : "Store successfully identified from this order's product details.";
+          configureCancellationForStore(stores[0]);
           document.getElementById("cancelReasonSelect").value = "";
           document.getElementById("cancelOtherDetails").value = "";
           document.getElementById("cancelExtraDetails").value = "";
           document.getElementById("cancelOtherField").hidden = true;
-          const showSize = store === "Fashion" && (Array.isArray(order.items) ? order.items : []).some(i => i.size || i.sizes);
-          document.getElementById("cancelSizeField").hidden = store !== "Fashion";
           setupCancelSizeOptions();
           document.getElementById("cancelOrderModal").classList.add("active");
         } catch (error) {
@@ -957,6 +1006,18 @@
       await updateOrder(id, nextStatus, select);
       select.dataset.previousStatus = nextStatus;
     };
+    function configureCancellationForStore(store) {
+      if (!pendingCancellation) return;
+      pendingCancellation.store = store;
+      populateCancelReasons(store);
+      document.getElementById("cancelReasonSelect").value = "";
+      document.getElementById("cancelOtherField").hidden = true;
+      document.getElementById("cancelSizeField").hidden = store !== "Fashion";
+      selectedCancelSize = "";
+      const sizeWrap = document.getElementById("cancelSizeOptions");
+      if (sizeWrap) sizeWrap.querySelectorAll("button").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-pressed", "false"); });
+    }
+    document.getElementById("cancelStoreDisplay").addEventListener("change", e => configureCancellationForStore(e.target.value));
     document.getElementById("cancelReasonSelect").addEventListener("change", e => {
       document.getElementById("cancelOtherField").hidden = e.target.value !== "Other Reason";
     });
