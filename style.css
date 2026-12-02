@@ -1246,3 +1246,168 @@ img { max-width: 100%; }
   #featuredSection .product-card, #recentGrid .product-card { padding: 7px; border-radius: 13px; }
   #featuredSection .product-image-wrap, #recentGrid .product-image-wrap { border-radius: 9px; margin-bottom: 7px; }
 }
+
+/* ==========================================================
+   AARADHYA MART — ADMIN PANEL RESPONSIVE LAYER
+   Scoped to .admin-shell / login screen so storefront styling
+   remains unchanged. Append-only enhancement.
+   ========================================================== */
+.admin-shell {
+  width: min(1200px, calc(100% - 32px));
+  max-width: 1200px;
+  margin: 28px auto;
+  padding: 0;
+  min-width: 0;
+}
+.admin-shell,
+.admin-shell * { min-width: 0; }
+.admin-shell > div:first-child {
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.admin-shell > div:first-child h1 {
+  color: var(--navy, #10243b);
+  font: 700 clamp(23px, 3vw, 32px)/1.2 Arial, sans-serif;
+  margin: 0;
+}
+.admin-shell .admin-panel {
+  padding: clamp(16px, 2.2vw, 25px);
+  border: 1px solid #e8edf2;
+  border-radius: 14px;
+  box-shadow: 0 6px 22px rgba(16,36,59,.055);
+  overflow: hidden;
+}
+.admin-shell .admin-panel h2 {
+  color: var(--navy, #10243b);
+  font-size: clamp(17px, 2vw, 21px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.admin-shell .main-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid #dce3ea;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.admin-shell .main-tab-btn {
+  flex: 0 0 auto;
+  padding: 11px 15px;
+  border-radius: 8px 8px 0 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.admin-shell .main-tab-btn.active {
+  background: #f1f5f9;
+  border-bottom: 3px solid var(--gold, #c5a36b);
+}
+.admin-shell .grid-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-shell .form-field { min-width: 0; }
+.admin-shell .form-field input,
+.admin-shell .form-field select,
+.admin-shell .form-field textarea,
+.admin-shell .filter-bar input,
+.admin-shell .filter-bar select {
+  max-width: 100%;
+  min-height: 42px;
+}
+.admin-shell .admin-store-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+}
+.admin-shell .admin-table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  white-space: nowrap;
+}
+.admin-shell .admin-table th,
+.admin-shell .admin-table td { vertical-align: middle; }
+.admin-shell .admin-table img { max-width: 64px; height: auto; object-fit: contain; }
+.admin-shell .filter-bar { gap: 10px; }
+.admin-shell .filter-bar input,
+.admin-shell .filter-bar select { flex: 1 1 160px; }
+.admin-shell .filter-bar button { min-height: 40px; }
+.admin-shell .order-card { overflow-wrap: anywhere; }
+.admin-shell .order-card h4 { align-items: flex-start; }
+.admin-shell .order-card h4 > div { flex-wrap: wrap; align-items: center; }
+.admin-shell .status-select { max-width: 100%; min-height: 36px; }
+.admin-shell .btn,
+.admin-shell .btn-outline,
+.admin-shell .modal-btn { min-height: 40px; }
+.admin-shell .image-preview-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.admin-shell .custom-modal { width: min(100%, 440px); }
+
+@media (max-width: 768px) {
+  .admin-shell {
+    width: calc(100% - 24px);
+    margin: 16px auto;
+  }
+  .admin-shell .admin-panel { margin-bottom: 16px; }
+  .admin-shell .main-tabs { gap: 6px; margin-bottom: 16px; }
+  .admin-shell .main-tab-btn { padding: 10px 12px; font-size: 12px; }
+  .admin-shell .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-shell .dashboard-two-col { grid-template-columns: minmax(0, 1fr); }
+  .admin-shell .filter-bar { align-items: stretch; }
+  .admin-shell .filter-bar label { align-self: center; }
+  .admin-shell #adminSearchInput { width: 100% !important; }
+  .login-split-wrapper { min-height: 100svh; }
+  .login-left { min-height: 190px; }
+  .login-left::before { font-size: 180px; }
+  .login-card { max-width: 460px; }
+}
+
+@media (max-width: 560px) {
+  .admin-shell { width: calc(100% - 20px); margin: 10px auto; }
+  .admin-shell > div:first-child { margin-bottom: 14px !important; }
+  .admin-shell > div:first-child h1 { font-size: 23px; }
+  .admin-shell > div:first-child .btn { padding: 9px 12px; font-size: 12px; }
+  .admin-shell .admin-panel { padding: 14px; border-radius: 11px; }
+  .admin-shell .grid-form { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .admin-shell .form-field.full { grid-column: 1; }
+  .admin-shell .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .admin-shell .dash-card { padding: 12px; }
+  .admin-shell .dash-card .dash-value { font-size: 20px; overflow-wrap: anywhere; }
+  .admin-shell .dash-card .dash-label { font-size: 10px; }
+  .admin-shell .dash-list-row { align-items: flex-start; font-size: 12px; }
+  .admin-shell .main-tabs { margin-right: -2px; }
+  .admin-shell .filter-bar { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .admin-shell .filter-bar label { margin-top: 3px; }
+  .admin-shell .filter-bar input,
+  .admin-shell .filter-bar select,
+  .admin-shell .filter-bar button { width: 100%; }
+  .admin-shell .order-card { padding: 12px; }
+  .admin-shell .order-card h4 { display: flex; flex-direction: column; }
+  .admin-shell .order-card h4 > div { width: 100%; display: flex; flex-wrap: wrap; }
+  .admin-shell .order-card h4 > div > * { flex: 1 1 auto; }
+  .admin-shell .status-select { flex: 1 1 100% !important; width: 100%; }
+  .admin-shell .modal-actions { flex-direction: column; }
+  .login-left { padding: 25px 16px; }
+  .login-left .brand-logo { width: 62px; height: 62px; font-size: 24px; margin-bottom: 12px; }
+  .login-left h1 { font-size: 25px; }
+  .login-right { padding: 14px; }
+  .login-card { padding: 24px 20px; }
+}
+
+@media (max-width: 360px) {
+  .admin-shell .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-shell .main-tab-btn { padding: 9px 10px; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell *, .login-split-wrapper * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
