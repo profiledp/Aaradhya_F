@@ -524,7 +524,7 @@
         document.getElementById("orderSlipModal").classList.add("active");
 
         const itemLines = orderResult.items.map(item => `- ${item.name} | ${item.size} | ${item.color} | Qty: ${item.qty} | ₹${item.price * item.qty}`).join("\n");
-        const locationLine = deliveryLocation ? `\\nDelivery Location: ${deliveryLocation.mapsUrl}\\nGPS accuracy: approx. ${deliveryLocation.accuracyMeters} metres` : "\\nDelivery Location: Not shared (use written address)";
+        const locationLine = deliveryLocation ? `\nDelivery Location: ${deliveryLocation.mapsUrl}\nGPS accuracy: approx. ${deliveryLocation.accuracyMeters} metres` : "\nDelivery Location: Not shared (use written address)";
         const msg = `*ORDER REQUEST (Pending shop confirmation)*\n*Request ID: ${orderResult.orderId}*\n*Items:*\n${itemLines}\nSubtotal: ₹${orderResult.subtotal}\nDiscount: ₹${orderResult.discount}${orderResult.discount ? ` (Coupon: ${orderResult.coupon})` : ""}\n*Total: ₹${orderResult.total}*\nPayment: ${paymentMode}\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}${locationLine}\n\nStock and final order confirmation will be provided by the shop. 20% advance may be required for confirmation.`;
         if (isCartOrder) localStorage.removeItem("aaradhyaMartCart");
         setTimeout(() => { window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank"); }, 500);
