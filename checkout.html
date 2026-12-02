@@ -128,19 +128,18 @@
         <div class="form-group"><label>Full Name *</label><input type="text" id="custName" required></div>
         <div class="form-group"><label>Mobile Number *</label><input type="tel" id="custPhone" required pattern="[0-9]{10}"></div>
         <section class="address-section" aria-labelledby="deliveryAddressTitle">
-          <h3 id="deliveryAddressTitle">Complete Delivery Address</h3>
-          <p class="address-help">Please enter a detailed address so our delivery team can find you easily. Incomplete address may delay delivery.</p>
-          <div class="form-group"><label for="custHouse">House / Building / Shop No. *</label><input type="text" id="custHouse" required maxlength="100" placeholder="e.g. House no. 12, near main road"></div>
-          <div class="form-group"><label for="custStreet">Street / Village / Mohalla *</label><input type="text" id="custStreet" required maxlength="120" placeholder="Enter street, village or mohalla"></div>
-          <div class="form-group"><label for="custPostOffice">Post Office / Area *</label><input type="text" id="custPostOffice" required maxlength="100" placeholder="Enter post office or area"></div>
-          <div class="form-group"><label for="custLandmark">Nearby Landmark *</label><input type="text" id="custLandmark" required maxlength="120" placeholder="e.g. Near school, temple, market"></div>
+          <h3 id="deliveryAddressTitle">Delivery Address</h3>
+          <p class="address-help">Village delivery ke liye ghar number zaroori nahi hai. Apna tola/mohalla aur pehchaan wali jagah clearly likhein, taaki delivery aasani se pahunch sake.</p>
+          <div class="form-group"><label for="custAddress">Address *</label><textarea id="custAddress" required rows="3" maxlength="300" placeholder="Tola / Mohalla / Gali, house details (if available), ward or any other address detail"></textarea></div>
+          <div class="form-group"><label for="custVillage">Village *</label><input type="text" id="custVillage" required maxlength="100" placeholder="Enter your village name"></div>
+          <div class="form-group"><label for="custLandmark">Landmark *</label><input type="text" id="custLandmark" required maxlength="150" placeholder="e.g. Near primary school, temple, panchayat bhawan or shop"></div>
           <div class="address-grid">
-            <div class="form-group"><label for="custCity">City / District *</label><input type="text" id="custCity" required maxlength="80" placeholder="City / District"></div>
+            <div class="form-group"><label for="custCity">City / District *</label><input type="text" id="custCity" required maxlength="100" placeholder="Enter city / district"></div>
             <div class="form-group"><label for="custPincode">PIN Code *</label><input type="text" id="custPincode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN code"></div>
           </div>
           <div class="location-box">
-            <strong style="color:var(--navy);font-size:13px;">📍 Share Delivery Location (Recommended)</strong>
-            <p class="address-help" style="margin:5px 0 0;">Allow location access to share your current GPS location. This helps our delivery team reach the correct place. You can still place an order by entering the complete address above.</p>
+            <strong style="color:var(--navy);font-size:13px;">📍 Delivery Location</strong>
+            <p class="address-help" style="margin:5px 0 0;">Share your current location so our delivery team can find your home or village area more easily. GPS sharing is optional; complete written address is required.</p>
             <div class="location-actions">
               <button type="button" class="location-btn location-btn-primary" id="shareLocationBtn">📍 Use My Current Location</button>
               <button type="button" class="location-btn location-btn-secondary" id="clearLocationBtn" style="display:none;">Remove Location</button>
@@ -416,23 +415,22 @@
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const addressDetails = {
-        house: document.getElementById("custHouse").value.trim(),
-        streetVillage: document.getElementById("custStreet").value.trim(),
-        postOfficeArea: document.getElementById("custPostOffice").value.trim(),
+        address: document.getElementById("custAddress").value.trim(),
+        village: document.getElementById("custVillage").value.trim(),
         landmark: document.getElementById("custLandmark").value.trim(),
         cityDistrict: document.getElementById("custCity").value.trim(),
         pincode: document.getElementById("custPincode").value.trim()
       };
-      const addr = `${addressDetails.house}, ${addressDetails.streetVillage}, ${addressDetails.postOfficeArea}, Near ${addressDetails.landmark}, ${addressDetails.cityDistrict} - ${addressDetails.pincode}`;
+      const addr = `${addressDetails.address}, Village: ${addressDetails.village}, Landmark: ${addressDetails.landmark}, ${addressDetails.cityDistrict} - ${addressDetails.pincode}`;
       const paymentMode = document.querySelector('input[name="payment"]:checked')?.value || "COD";
       const code = appliedCoupon.trim().toUpperCase();
 
       try {
         if (!orderProducts.length) throw new Error("Cart is empty.");
         if (!name || !/^[0-9]{10}$/.test(phone) ||
-            !addressDetails.house || !addressDetails.streetVillage || !addressDetails.postOfficeArea ||
-            !addressDetails.landmark || !addressDetails.cityDistrict || !/^[0-9]{6}$/.test(addressDetails.pincode)) {
-          throw new Error("Please complete every delivery address field, including house number, village/street, post office, landmark, district and 6-digit PIN code.");
+            !addressDetails.address || !addressDetails.village || !addressDetails.landmark ||
+            !addressDetails.cityDistrict || !/^[0-9]{6}$/.test(addressDetails.pincode)) {
+          throw new Error("Please enter your complete address, village, landmark, city/district and valid 6-digit PIN code.");
         }
         for (const item of orderProducts) {
           const qty = Number(item.selectedQty);
@@ -527,7 +525,7 @@
 
         const itemLines = orderResult.items.map(item => `- ${item.name} | ${item.size} | ${item.color} | Qty: ${item.qty} | ₹${item.price * item.qty}`).join("\n");
         const locationLine = deliveryLocation ? `\\nDelivery Location: ${deliveryLocation.mapsUrl}\\nGPS accuracy: approx. ${deliveryLocation.accuracyMeters} metres` : "\\nDelivery Location: Not shared (use written address)";
-        const msg = `*ORDER REQUEST (Pending shop confirmation)*\n*Request ID: ${orderResult.orderId}*\n*Items:*\n${itemLines}\nSubtotal: ₹${orderResult.subtotal}\nDiscount: ₹${orderResult.discount}${orderResult.discount ? ` (Coupon: ${orderResult.coupon})` : ""}\n*Total: ₹${orderResult.total}*\nPayment: ${paymentMode}\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}\n\nStock and final order confirmation will be provided by the shop. 20% advance may be required for confirmation.`;
+        const msg = `*ORDER REQUEST (Pending shop confirmation)*\n*Request ID: ${orderResult.orderId}*\n*Items:*\n${itemLines}\nSubtotal: ₹${orderResult.subtotal}\nDiscount: ₹${orderResult.discount}${orderResult.discount ? ` (Coupon: ${orderResult.coupon})` : ""}\n*Total: ₹${orderResult.total}*\nPayment: ${paymentMode}\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}${locationLine}\n\nStock and final order confirmation will be provided by the shop. 20% advance may be required for confirmation.`;
         if (isCartOrder) localStorage.removeItem("aaradhyaMartCart");
         setTimeout(() => { window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank"); }, 500);
       } catch (err) {
