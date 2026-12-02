@@ -52,6 +52,28 @@
     .place-order-btn { width: 100%; padding: 16px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 20px; }
     .advance-notice { background: #e0f2fe; border: 1px dashed #7dd3fc; color: #0369a1; padding: 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
     
+
+    /* Complete delivery address + optional GPS location */
+    .address-section { border:1px solid var(--line); border-radius:10px; padding:15px; margin:18px 0; background:#fff; }
+    .address-section h3 { margin:0 0 5px; color:var(--navy); font-size:16px; }
+    .address-help { color:var(--muted); font-size:11px; margin:0 0 14px; line-height:1.5; }
+    .address-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+    .address-grid .form-group { min-width:0; }
+    .address-section input { width:100%; box-sizing:border-box; }
+    .location-box { border:1px dashed #9bb4ca; border-radius:8px; padding:12px; background:#f5f9fc; margin-top:8px; }
+    .location-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .location-btn { border:0; border-radius:7px; padding:11px 13px; font-weight:700; cursor:pointer; font-size:12px; }
+    .location-btn-primary { background:var(--navy); color:#fff; }
+    .location-btn-secondary { background:#e8eef4; color:var(--navy); }
+    .location-status { font-size:11px; color:var(--muted); margin:8px 0 0; line-height:1.5; overflow-wrap:anywhere; }
+    .location-status.success { color:#087443; }
+    .location-status.error { color:#b42318; }
+    @media(max-width:520px) {
+      .checkout-container { margin:18px 12px; padding:18px 14px; }
+      .address-grid { grid-template-columns:1fr; gap:0; }
+      .location-actions .location-btn { flex:1 1 100%; }
+    }
+
     /* ORDER SLIP POPUP */
     .slip-modal-overlay { position: fixed; inset: 0; background: rgba(16,36,59,0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; visibility: hidden; transition: 0.3s; padding: 15px; }
     .slip-modal-overlay.active { opacity: 1; visibility: visible; }
@@ -105,11 +127,28 @@
       <form id="checkoutForm">
         <div class="form-group"><label>Full Name *</label><input type="text" id="custName" required></div>
         <div class="form-group"><label>Mobile Number *</label><input type="tel" id="custPhone" required pattern="[0-9]{10}"></div>
-        <div class="form-group"><label>Full Address *</label><textarea id="custAddress" required rows="2"></textarea></div>
-        <div style="display:flex; gap:10px;">
-          <div class="form-group" style="flex:1;"><label>City *</label><input type="text" id="custCity" required></div>
-          <div class="form-group" style="flex:1;"><label>Pincode *</label><input type="text" id="custPincode" required pattern="[0-9]{6}"></div>
-        </div>
+        <section class="address-section" aria-labelledby="deliveryAddressTitle">
+          <h3 id="deliveryAddressTitle">Complete Delivery Address</h3>
+          <p class="address-help">Please enter a detailed address so our delivery team can find you easily. Incomplete address may delay delivery.</p>
+          <div class="form-group"><label for="custHouse">House / Building / Shop No. *</label><input type="text" id="custHouse" required maxlength="100" placeholder="e.g. House no. 12, near main road"></div>
+          <div class="form-group"><label for="custStreet">Street / Village / Mohalla *</label><input type="text" id="custStreet" required maxlength="120" placeholder="Enter street, village or mohalla"></div>
+          <div class="form-group"><label for="custPostOffice">Post Office / Area *</label><input type="text" id="custPostOffice" required maxlength="100" placeholder="Enter post office or area"></div>
+          <div class="form-group"><label for="custLandmark">Nearby Landmark *</label><input type="text" id="custLandmark" required maxlength="120" placeholder="e.g. Near school, temple, market"></div>
+          <div class="address-grid">
+            <div class="form-group"><label for="custCity">City / District *</label><input type="text" id="custCity" required maxlength="80" placeholder="City / District"></div>
+            <div class="form-group"><label for="custPincode">PIN Code *</label><input type="text" id="custPincode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN code"></div>
+          </div>
+          <div class="location-box">
+            <strong style="color:var(--navy);font-size:13px;">📍 Share Delivery Location (Recommended)</strong>
+            <p class="address-help" style="margin:5px 0 0;">Allow location access to share your current GPS location. This helps our delivery team reach the correct place. You can still place an order by entering the complete address above.</p>
+            <div class="location-actions">
+              <button type="button" class="location-btn location-btn-primary" id="shareLocationBtn">📍 Use My Current Location</button>
+              <button type="button" class="location-btn location-btn-secondary" id="clearLocationBtn" style="display:none;">Remove Location</button>
+            </div>
+            <p id="locationStatus" class="location-status" aria-live="polite">Location not shared yet. Address details are required.</p>
+            <a id="locationMapLink" href="#" target="_blank" rel="noopener" style="display:none;font-size:12px;font-weight:bold;color:#075985;">Open selected location in Google Maps ↗</a>
+          </div>
+        </section>
         
         <div class="form-group"><label>Payment Mode *</label>
           <div class="payment-options">
@@ -317,6 +356,52 @@
       }
     }
 
+    // Customer-controlled GPS sharing. GPS is optional; detailed manual address remains required.
+    let deliveryLocation = null;
+    const locationStatusEl = document.getElementById("locationStatus");
+    const locationMapLinkEl = document.getElementById("locationMapLink");
+    document.getElementById("shareLocationBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        locationStatusEl.textContent = "This browser does not support location sharing. Please enter your complete address manually.";
+        locationStatusEl.className = "location-status error";
+        return;
+      }
+      const locationBtn = document.getElementById("shareLocationBtn");
+      locationBtn.disabled = true;
+      locationBtn.textContent = "Getting location...";
+      locationStatusEl.textContent = "Please allow location access in your browser.";
+      locationStatusEl.className = "location-status";
+      navigator.geolocation.getCurrentPosition(position => {
+        const lat = Number(position.coords.latitude.toFixed(6));
+        const lng = Number(position.coords.longitude.toFixed(6));
+        deliveryLocation = { latitude: lat, longitude: lng, accuracyMeters: Math.round(position.coords.accuracy), mapsUrl: `https://www.google.com/maps?q=${lat},${lng}` };
+        locationStatusEl.textContent = `Location shared successfully. GPS accuracy: approximately ${deliveryLocation.accuracyMeters} metres.`;
+        locationStatusEl.className = "location-status success";
+        locationMapLinkEl.href = deliveryLocation.mapsUrl;
+        locationMapLinkEl.style.display = "inline-block";
+        document.getElementById("clearLocationBtn").style.display = "inline-block";
+        locationBtn.disabled = false;
+        locationBtn.textContent = "📍 Update My Location";
+      }, error => {
+        const message = error.code === 1 ? "Location permission was denied. You can enable it in browser settings or enter your address manually." :
+          error.code === 2 ? "Your location could not be detected. Please try again or enter your address manually." :
+          "Location request timed out. Please try again or enter your address manually.";
+        locationStatusEl.textContent = message;
+        locationStatusEl.className = "location-status error";
+        locationBtn.disabled = false;
+        locationBtn.textContent = "📍 Try Again";
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    });
+    document.getElementById("clearLocationBtn").addEventListener("click", () => {
+      deliveryLocation = null;
+      locationStatusEl.textContent = "Location removed. Your complete written address will be used.";
+      locationStatusEl.className = "location-status";
+      locationMapLinkEl.style.display = "none";
+      document.getElementById("clearLocationBtn").style.display = "none";
+      const locationBtn = document.getElementById("shareLocationBtn");
+      locationBtn.textContent = "📍 Use My Current Location";
+    });
+
     // Secure WhatsApp checkout: read-only Firestore validation; no public order or stock writes.
     let submitInProgress = false;
     document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
@@ -330,16 +415,24 @@
 
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
-      const addr = document.getElementById("custAddress").value.trim() + ", " +
-        document.getElementById("custCity").value.trim() + " - " + document.getElementById("custPincode").value.trim();
+      const addressDetails = {
+        house: document.getElementById("custHouse").value.trim(),
+        streetVillage: document.getElementById("custStreet").value.trim(),
+        postOfficeArea: document.getElementById("custPostOffice").value.trim(),
+        landmark: document.getElementById("custLandmark").value.trim(),
+        cityDistrict: document.getElementById("custCity").value.trim(),
+        pincode: document.getElementById("custPincode").value.trim()
+      };
+      const addr = `${addressDetails.house}, ${addressDetails.streetVillage}, ${addressDetails.postOfficeArea}, Near ${addressDetails.landmark}, ${addressDetails.cityDistrict} - ${addressDetails.pincode}`;
       const paymentMode = document.querySelector('input[name="payment"]:checked')?.value || "COD";
       const code = appliedCoupon.trim().toUpperCase();
 
       try {
         if (!orderProducts.length) throw new Error("Cart is empty.");
-        if (!name || !/^[0-9]{10}$/.test(phone) || !document.getElementById("custAddress").value.trim() ||
-            !document.getElementById("custCity").value.trim() || !/^[0-9]{6}$/.test(document.getElementById("custPincode").value.trim())) {
-          throw new Error("Please check your name, 10-digit mobile number, address and 6-digit pincode.");
+        if (!name || !/^[0-9]{10}$/.test(phone) ||
+            !addressDetails.house || !addressDetails.streetVillage || !addressDetails.postOfficeArea ||
+            !addressDetails.landmark || !addressDetails.cityDistrict || !/^[0-9]{6}$/.test(addressDetails.pincode)) {
+          throw new Error("Please complete every delivery address field, including house number, village/street, post office, landmark, district and 6-digit PIN code.");
         }
         for (const item of orderProducts) {
           const qty = Number(item.selectedQty);
@@ -393,6 +486,8 @@
           customerName: name,
           customerPhone: phone,
           address: addr,
+          addressDetails,
+          deliveryLocation: deliveryLocation ? { ...deliveryLocation } : null,
           items: liveItems.map(item => ({ id: item.id, productId: item.productId || item.id, name: item.name, qty: item.qty, size: item.size || "N/A", color: item.color || "Standard", price: item.price })),
           subtotal: liveSubtotal,
           discountApplied: liveDiscount,
@@ -431,6 +526,7 @@
         document.getElementById("orderSlipModal").classList.add("active");
 
         const itemLines = orderResult.items.map(item => `- ${item.name} | ${item.size} | ${item.color} | Qty: ${item.qty} | ₹${item.price * item.qty}`).join("\n");
+        const locationLine = deliveryLocation ? `\\nDelivery Location: ${deliveryLocation.mapsUrl}\\nGPS accuracy: approx. ${deliveryLocation.accuracyMeters} metres` : "\\nDelivery Location: Not shared (use written address)";
         const msg = `*ORDER REQUEST (Pending shop confirmation)*\n*Request ID: ${orderResult.orderId}*\n*Items:*\n${itemLines}\nSubtotal: ₹${orderResult.subtotal}\nDiscount: ₹${orderResult.discount}${orderResult.discount ? ` (Coupon: ${orderResult.coupon})` : ""}\n*Total: ₹${orderResult.total}*\nPayment: ${paymentMode}\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}\n\nStock and final order confirmation will be provided by the shop. 20% advance may be required for confirmation.`;
         if (isCartOrder) localStorage.removeItem("aaradhyaMartCart");
         setTimeout(() => { window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank"); }, 500);
