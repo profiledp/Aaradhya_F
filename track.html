@@ -119,9 +119,11 @@
     function renderTracker(record) {
       const status = record.status || "Pending";
       const history = record.statusHistory || {};
-      if (status === "Cancelled") return `<div class="cancelled-banner tracker-wrap is-cancelled"><h4>❌ Order Cancelled</h4><p>This order was cancelled. Contact support if you have questions.</p></div>`;
-      const canonical = STATUS_ORDER.find(s => s.toLowerCase() === String(status).toLowerCase()) || status;
-      const idx = Math.max(0, STATUS_ORDER.indexOf(canonical));
+      if (status === "Cancelled") {
+        const reason = String(record.cancellationReason || "").trim();
+        return `<div class="cancelled-banner tracker-wrap is-cancelled"><h4>❌ Order Cancelled</h4>${reason ? `<p><strong>Cancellation reason:</strong> ${safeText(reason)}</p>` : `<p>This order was cancelled. Please contact support if you have questions.</p>`}</div>`;
+      }
+      const idx = Math.max(0, STATUS_ORDER.indexOf(status));
       const progress = idx * 25;
       const delivered = status === "Delivered";
       return `<div class="tracker-wrap ${delivered ? "is-delivered" : ""}" style="--track-progress:${progress}%"><div class="tracker-steps"><div class="tracker-progress-line" style="width:${progress}%"></div><div class="tracker-delivery-truck" aria-hidden="true" title="Current order status">🚚</div>${LABELS.map((label,i)=>`<div class="step ${i <= idx ? "active" : ""} ${i === idx ? "current" : ""}"><div class="step-icon">${i < idx ? "✓" : i === idx ? (delivered ? "✓" : "●") : "○"}</div><div class="step-label">${label}</div>${history[label] ? `<div class="step-time">${safeText(history[label])}</div>` : ""}</div>`).join("")}</div></div>`;
