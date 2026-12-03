@@ -91,6 +91,9 @@
     .trust-badge { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: bold; color: var(--navy); }
     .trust-badge svg { width: 18px; height: 18px; stroke: var(--gold); stroke-width: 2; fill: none; }
 
+    /* Flipkart-inspired responsive promotional slider */
+    .am-promo-slider{max-width:1380px;margin:18px auto 24px;padding:0 22px;box-sizing:border-box}.am-promo-track{position:relative;overflow:hidden;border-radius:18px;min-height:360px;background:#164b83;box-shadow:0 12px 34px rgba(16,36,59,.13)}.am-promo-slide{display:none;position:relative;min-height:360px;overflow:hidden;isolation:isolate;background:linear-gradient(105deg,#12345a,#1e56a0 58%,#f5a623);color:#fff}.am-promo-slide.is-active{display:flex;align-items:center;animation:amPromoIn .45s ease both}.am-promo-slide:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,27,53,.94),rgba(8,27,53,.72) 48%,rgba(8,27,53,.08))}.am-promo-slide.has-image{background-position:center;background-size:cover}.am-promo-copy{position:relative;z-index:2;width:min(65%,700px);padding:48px 6%;box-sizing:border-box}.am-promo-kicker{display:block;font-size:11px;letter-spacing:2px;font-weight:800;color:#ffe08a;margin-bottom:12px}.am-promo-badge{display:inline-block;padding:7px 12px;border-radius:4px;background:#ffdf00;color:#172b4d;font-size:11px;font-weight:900;margin-bottom:15px}.am-promo-copy h1{font-size:clamp(30px,4.2vw,54px);line-height:1.06;margin:0 0 14px;color:#fff;font-weight:900}.am-promo-copy h1 em{font-style:normal;color:#ffe082}.am-promo-copy p{max-width:480px;color:#f3f6fb;font-size:15px;line-height:1.65;margin:0 0 23px}.am-promo-cta{display:inline-flex;padding:13px 23px;border-radius:5px;background:#ffdf00;color:#172b4d;text-decoration:none;font-weight:900;font-size:13px}.am-promo-art{position:absolute;right:8%;top:50%;transform:translateY(-50%);font-size:clamp(55px,8vw,105px);filter:drop-shadow(0 14px 18px #0004)}.am-promo-arrow{position:absolute;z-index:4;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#172b4d;font-size:28px;cursor:pointer;box-shadow:0 3px 12px #0003}.am-promo-arrow.prev{left:32px}.am-promo-arrow.next{right:32px}.am-promo-dots{display:flex;justify-content:center;gap:7px;padding-top:12px}.am-promo-dot{width:8px;height:8px;border:0;border-radius:20px;background:#cbd5e1;padding:0;cursor:pointer}.am-promo-dot.is-active{width:23px;background:#1e56a0}@keyframes amPromoIn{from{opacity:.65;transform:scale(.995)}to{opacity:1;transform:scale(1)}}@media(max-width:700px){.am-promo-slider{padding:0 10px;margin:12px auto 18px}.am-promo-track,.am-promo-slide{min-height:285px;border-radius:12px}.am-promo-copy{width:80%;padding:30px 24px}.am-promo-copy h1{font-size:clamp(27px,8vw,39px)}.am-promo-copy p{font-size:12px}.am-promo-kicker{font-size:9px}.am-promo-art{right:4%;font-size:45px;opacity:.7}.am-promo-arrow{width:32px;height:32px;font-size:22px}.am-promo-arrow.prev{left:8px}.am-promo-arrow.next{right:8px}}
+
     /* ============ OFFER BANNER ============ */
     .offer-banner-container { background: #ef4444; color: #fff; padding: 10px 0; overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
     .offer-banner-track { display: inline-flex; animation: scrollText 20s linear infinite; }
@@ -179,6 +182,14 @@
     .map-btn:hover { background: #1e3a5f; transform: translateY(-2px); }
     .map-iframe { flex: 1; min-width: 300px; height: 380px; border-radius: 14px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
     .map-iframe iframe { width: 100%; height: 100%; border: 0; }
+
+    /* ============ DYNAMIC HOMEPAGE BANNERS ============ */
+    let homeBannerIndex=0,homeBannerTimer=null,homeBannerItems=[];
+    const bannerSafe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const bannerLink=v=>/^(https?:\/\/|\/|#|[\w.-]+\.html)/i.test(String(v||""))?String(v):"#shops";
+    function showHomeBanner(n){const slides=[...document.querySelectorAll('#homeBannerSlides .am-promo-slide')];if(!slides.length)return;homeBannerIndex=(n+slides.length)%slides.length;slides.forEach((x,i)=>x.classList.toggle('is-active',i===homeBannerIndex));document.querySelectorAll('#homeBannerDots button').forEach((x,i)=>x.classList.toggle('is-active',i===homeBannerIndex));}
+    function renderHomeBanners(items){if(!items.length)return;homeBannerItems=items;const track=document.getElementById('homeBannerSlides'),dots=document.getElementById('homeBannerDots');track.innerHTML=items.map((b,i)=>{const img=bannerSafe(b.imageUrl||'');const title=bannerSafe(b.title||'Special Offers').replace(/\n/g,'<br>');const style=img?` style="background-image:linear-gradient(90deg,rgba(8,27,53,.94),rgba(8,27,53,.72) 48%,rgba(8,27,53,.08)),url('${img.replace(/'/g,'%27')}')"`:'';return `<article class="am-promo-slide${img?' has-image':''}${i===0?' is-active':''}"${style}><div class="am-promo-copy"><span class="am-promo-kicker">AARADHYA MART · BONGARIYA BAZAR</span><span class="am-promo-badge">${bannerSafe(b.badge||'SPECIAL OFFER')}</span><h1>${title}</h1><p>${bannerSafe(b.subtitle||'Discover offers at Aaradhya Mart.')}</p><a class="am-promo-cta" href="${bannerSafe(bannerLink(b.link))}">${bannerSafe(b.buttonText||'Shop Now')} →</a></div></article>`}).join('');dots.innerHTML=items.map((_,i)=>`<button type="button" class="am-promo-dot${i===0?' is-active':''}" data-i="${i}" aria-label="Go to banner ${i+1}"></button>`).join('');dots.querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>showHomeBanner(Number(x.dataset.i))));const multi=items.length>1;document.getElementById('homeBannerPrev').style.display=multi?'block':'none';document.getElementById('homeBannerNext').style.display=multi?'block':'none';dots.style.display=multi?'flex':'none';if(homeBannerTimer)clearInterval(homeBannerTimer);if(multi)homeBannerTimer=setInterval(()=>showHomeBanner(homeBannerIndex+1),5000);}
+    async function loadHomeBanners(){try{const snap=await getDocs(collection(db,'homeBanners')),now=new Date(),items=[];snap.forEach(d=>{const b=d.data();if(b.active!==true)return;if(b.startDate&&new Date(b.startDate+'T00:00:00')>now)return;if(b.endDate&&new Date(b.endDate+'T23:59:59')<now)return;items.push({id:d.id,...b})});items.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));renderHomeBanners(items)}catch(e){console.warn('Banner load failed; fallback banner shown',e)}}
 
     /* ============ FESTIVE BANNER ============ */
     .festive-banner { display: none; background: linear-gradient(90deg, #d97706, #f59e0b); color: #fff; text-align: center; padding: 15px; font-size: 15px; font-weight: bold; text-decoration: none; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(217, 119, 6, 0.3); position: relative; overflow: hidden; }
@@ -768,34 +779,7 @@
   </div>
   
   <main>
-    <!-- HERO -->
-    <section class="hero-new">
-      <div class="hero-shade"></div>
-      <div class="hero-grid">
-        <div class="hero-copy-new">
-          <span class="eyebrow">BONGARIYA BAZAR · AZAMGARH</span>
-          <h1>Everything you need,<br><em>all in one place.</em></h1>
-          <p>Shop Fashion, Kirana essentials and Print services in one local marketplace. Explore all three stores at Aaradhya Mart.</p>
-
-          <div class="hero-cta-row">
-            <a href="#shops" class="hero-btn-primary">Shop Now <span>→</span></a>
-            <button class="hero-btn-secondary" onclick="openDealsModal()">🔥 Today's Deals</button>
-          </div>
-
-          <div class="hero-stats">
-            <div class="hero-stat"><strong>3</strong><span>Stores in One Mart</span></div>
-            <div class="hero-stat"><strong>Local</strong><span>Store Support</span></div>
-            <div class="hero-stat"><strong>Easy</strong><span>Shopping Help</span></div>
-          </div>
-        </div>
-
-        <div class="hero-collage">
-          <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=400&q=80" alt="Fashion" class="hero-collage-img img-1">
-          <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80" alt="Grocery" class="hero-collage-img img-2">
-          <img src="https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?auto=format&fit=crop&w=400&q=80" alt="Custom Print" class="hero-collage-img img-3">
-        </div>
-      </div>
-    </section>
+    <section class="am-promo-slider" id="homeBannerSlider" aria-label="Aaradhya Mart special offers"><div class="am-promo-track" id="homeBannerSlides"><article class="am-promo-slide is-active"><div class="am-promo-copy"><span class="am-promo-kicker">AARADHYA MART · BONGARIYA BAZAR</span><span class="am-promo-badge">WELCOME OFFER</span><h1>Big Savings.<br><em>Better Shopping.</em></h1><p>Fashion, Kirana and Print — everything you need, all in one place.</p><a class="am-promo-cta" href="#shops">Explore Stores →</a></div><div class="am-promo-art" aria-hidden="true">🛍️ 👕 🛒</div></article></div><button class="am-promo-arrow prev" id="homeBannerPrev" type="button" aria-label="Previous banner">‹</button><button class="am-promo-arrow next" id="homeBannerNext" type="button" aria-label="Next banner">›</button><div class="am-promo-dots" id="homeBannerDots"></div></section>
 
     <a href="#" id="festiveBanner" class="festive-banner"></a>
 
@@ -1427,6 +1411,9 @@
     /* ============ INIT ============ */
     document.addEventListener("DOMContentLoaded", () => {
       updateGlobalCart();
+      loadHomeBanners();
+      document.getElementById('homeBannerPrev')?.addEventListener('click',()=>showHomeBanner(homeBannerIndex-1));
+      document.getElementById('homeBannerNext')?.addEventListener('click',()=>showHomeBanner(homeBannerIndex+1));
       initHeaderSearch();
       loadFestiveBanner();
       loadBannerCoupons();
