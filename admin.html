@@ -394,7 +394,7 @@
       <div class="form-field full"><label>Description</label><input id="homeBannerSubtitle" maxlength="180" placeholder="Short offer details"></div><div class="form-field"><label>Button Text</label><input id="homeBannerButton" maxlength="25" value="Shop Now"></div><div class="form-field"><label>Button Link *</label><input id="homeBannerLink" required placeholder="fashion.html or #shops"></div>
       <div class="form-field full"><label>Banner Image *</label><input id="homeBannerImage" type="file" accept="image/png,image/jpeg,image/webp"><small style="display:block;color:#64748b;margin-top:5px;">JPG, PNG or WebP · maximum 5 MB · recommended 1600 × 600 px</small><div id="homeBannerImagePreview" style="margin-top:10px;"></div></div>
       <div class="form-field"><label>Start Date (optional)</label><input id="homeBannerStart" type="date"></div><div class="form-field"><label>End Date (optional)</label><input id="homeBannerEnd" type="date"></div><div class="form-field"><label>Display Order</label><input id="homeBannerOrder" type="number" min="0" value="1"></div><div class="form-field"><label>Visibility</label><select id="homeBannerActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
-      <div class="form-field full" style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-primary" type="submit" id="homeBannerSaveBtn">SAVE BANNER</button><button class="btn" type="button" id="homeBannerCancelBtn" style="background:#e5e7eb;color:#172337;">CANCEL</button></div><p class="form-field full" id="homeBannerFormMessage" style="font-size:12px;color:#64748b;margin:0;">Active banners inside their date range rotate automatically.</p></form>
+      <div class="form-field full" style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-primary" type="submit" id="homeBannerSaveBtn">SAVE BANNER</button><button class="btn" type="button" id="homeBannerCancelBtn" style="background:#e5e7eb;color:#172337;">CANCEL</button></div><p class="form-field full" id="homeBannerFormMessage" role="status" aria-live="polite" style="font-size:12px;color:#64748b;margin:0;overflow-wrap:anywhere;">Active banners inside their date range rotate automatically.</p></form>
       <div style="margin-top:20px;"><h3>Saved Banners</h3><div id="homeBannerList">Open Settings to load banners.</div></div></div>
     </div>
   </div>
@@ -1245,7 +1245,93 @@
     async function loadHomeBannerList(){const box=bf('homeBannerList');try{const snap=await getDocs(collection(db,'homeBanners')),rows=[];snap.forEach(d=>rows.push({id:d.id,...d.data()}));rows.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));if(!rows.length){box.innerHTML='<p>No banners yet. Click Add New Banner.</p>';return;}box.innerHTML=rows.map(b=>`<div class="banner-admin-card"><img src="${bEsc(b.imageUrl||'https://placehold.co/320x160?text=Banner')}" alt="Banner" onerror="this.src='https://placehold.co/320x160?text=Banner'"><div><h4>${bEsc(b.title||'Untitled')}</h4><p>${bEsc(b.badge||'OFFER')} · Order ${Number(b.sortOrder)||0}</p><p>${bEsc(b.subtitle||'')}</p><span class="banner-state ${b.active===true?'active':'inactive'}">${b.active===true?'ACTIVE':'INACTIVE'}</span></div><div class="banner-admin-actions"><button class="banner-edit" type="button" data-edit="${bEsc(b.id)}">EDIT</button><button class="banner-delete" type="button" data-del="${bEsc(b.id)}">DELETE</button></div></div>`).join('');box.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>editBanner(rows.find(b=>b.id===x.dataset.edit)));box.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>removeBanner(x.dataset.del));}catch(e){console.error(e);box.innerHTML='<p style="color:#b91c1c">Could not load banners. Check Firestore rules.</p>';}}
     function editBanner(b){if(!b)return;bf('homeBannerEditId').value=b.id;bf('homeBannerExistingImage').value=b.imageUrl||'';bf('homeBannerTitle').value=b.title||'';bf('homeBannerBadge').value=b.badge||'';bf('homeBannerSubtitle').value=b.subtitle||'';bf('homeBannerButton').value=b.buttonText||'Shop Now';bf('homeBannerLink').value=b.link||'#shops';bf('homeBannerStart').value=b.startDate||'';bf('homeBannerEnd').value=b.endDate||'';bf('homeBannerOrder').value=Number(b.sortOrder)||0;bf('homeBannerActive').value=b.active===true?'true':'false';bf('homeBannerImagePreview').innerHTML=b.imageUrl?`<img src="${bEsc(b.imageUrl)}" alt="Current banner" style="width:min(100%,480px);max-height:150px;object-fit:cover;border-radius:8px;">`:'';bf('homeBannerSaveBtn').textContent='UPDATE BANNER';bf('homeBannerManager').scrollIntoView({behavior:'smooth'});}
     async function removeBanner(id){if(!confirm('Delete this homepage banner?'))return;try{const r=doc(db,'homeBanners',id),s=await getDoc(r);if(s.exists()&&s.data().storagePath){try{await deleteObject(storageRef(storage,s.data().storagePath));}catch(e){console.warn('Image cleanup skipped',e);}}await deleteDoc(r);showToast('Banner deleted!');await loadHomeBannerList();}catch(e){console.error(e);showToast('Could not delete banner. Check permissions.','error');}}
-    bf('homeBannerForm').addEventListener('submit',async e=>{e.preventDefault();const btn=bf('homeBannerSaveBtn'),title=bf('homeBannerTitle').value.trim(),link=bf('homeBannerLink').value.trim(),start=bf('homeBannerStart').value,end=bf('homeBannerEnd').value,file=bf('homeBannerImage').files[0],edit=bf('homeBannerEditId').value;if(!title||!link||(!file&&!bf('homeBannerExistingImage').value)){showToast('Title, link and banner image are required.','error');return;}if(start&&end&&end<start){showToast('End date must be on or after start date.','error');return;}btn.disabled=true;btn.textContent='SAVING…';try{const r=edit?doc(db,'homeBanners',edit):doc(collection(db,'homeBanners'));let imageUrl=bf('homeBannerExistingImage').value,storagePath='';if(file){if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024)throw Error('Image must be JPG, PNG or WebP under 5 MB.');storagePath=`home-banners/${r.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const up=storageRef(storage,storagePath);await uploadBytes(up,file,{contentType:file.type});imageUrl=await getDownloadURL(up);}const old=edit?await getDoc(r):null;await setDoc(r,{title,badge:bf('homeBannerBadge').value.trim(),subtitle:bf('homeBannerSubtitle').value.trim(),buttonText:bf('homeBannerButton').value.trim()||'Shop Now',link,imageUrl,storagePath:storagePath||(old?.data()?.storagePath||''),startDate:start,endDate:end,sortOrder:Math.max(0,Number(bf('homeBannerOrder').value)||0),active:bf('homeBannerActive').value==='true',updatedAt:new Date().toISOString()},{merge:true});showToast(edit?'Banner updated!':'Banner added!');resetBannerForm();await loadHomeBannerList();}catch(err){console.error(err);showToast(err.message||'Could not save banner. Check Firebase rules.','error');}finally{btn.disabled=false;btn.textContent=bf('homeBannerEditId').value?'UPDATE BANNER':'SAVE BANNER';}});
+    function bannerTimeout(promise, label, ms=45000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out. Check internet connection and Firebase configuration.")), ms))
+      ]);
+    }
+    bf('homeBannerForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn=bf('homeBannerSaveBtn');
+      const msg=bf('homeBannerFormMessage');
+      const title=bf('homeBannerTitle').value.trim();
+      const link=bf('homeBannerLink').value.trim();
+      const start=bf('homeBannerStart').value;
+      const end=bf('homeBannerEnd').value;
+      const file=bf('homeBannerImage').files[0];
+      const edit=bf('homeBannerEditId').value;
+
+      if(!title || !link || (!file && !bf('homeBannerExistingImage').value)) {
+        showToast('Title, link and banner image are required.','error'); return;
+      }
+      if(start && end && end < start) {
+        showToast('End date must be on or after start date.','error'); return;
+      }
+      if(file && (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 5*1024*1024)) {
+        showToast('Image must be JPG, PNG or WebP under 5 MB.','error'); return;
+      }
+
+      btn.disabled=true;
+      btn.textContent='STARTING…';
+      msg.style.color='#64748b';
+      msg.textContent='Connecting to Firebase…';
+      let uploadedStoragePath='';
+      try {
+        const r=edit ? doc(db,'homeBanners',edit) : doc(collection(db,'homeBanners'));
+        let imageUrl=bf('homeBannerExistingImage').value;
+        let storagePath='';
+
+        if(file) {
+          btn.textContent='UPLOADING IMAGE…';
+          msg.textContent='Uploading image to Firebase Storage…';
+          storagePath=`home-banners/${r.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+          uploadedStoragePath=storagePath;
+          const uploadRef=storageRef(storage,storagePath);
+          await bannerTimeout(uploadBytes(uploadRef,file,{contentType:file.type}), 'Image upload');
+          imageUrl=await bannerTimeout(getDownloadURL(uploadRef), 'Image URL retrieval');
+        }
+
+        btn.textContent='SAVING DETAILS…';
+        msg.textContent='Saving banner details to Firestore…';
+        const old=edit ? await bannerTimeout(getDoc(r),'Existing banner lookup') : null;
+        await bannerTimeout(setDoc(r,{
+          title,
+          badge:bf('homeBannerBadge').value.trim(),
+          subtitle:bf('homeBannerSubtitle').value.trim(),
+          buttonText:bf('homeBannerButton').value.trim() || 'Shop Now',
+          link,
+          imageUrl,
+          storagePath:storagePath || (old?.data()?.storagePath || ''),
+          startDate:start,
+          endDate:end,
+          sortOrder:Math.max(0,Number(bf('homeBannerOrder').value)||0),
+          active:bf('homeBannerActive').value==='true',
+          updatedAt:new Date().toISOString()
+        },{merge:true}), 'Firestore save');
+
+        msg.style.color='#15803d';
+        msg.textContent='Banner saved successfully.';
+        showToast(edit ? 'Banner updated!' : 'Banner added!');
+        resetBannerForm();
+        await loadHomeBannerList();
+      } catch(err) {
+        console.error('Homepage banner save failed:',err);
+        const detail=err?.code ? `${err.code}: ` : '';
+        const message=detail+(err?.message || 'Unknown Firebase error');
+        msg.style.color='#b91c1c';
+        msg.textContent='Save failed — '+message;
+        showToast('Banner save failed: '+message,'error');
+        // Clean up an uploaded image if the Firestore write failed.
+        if(uploadedStoragePath) {
+          try { await deleteObject(storageRef(storage,uploadedStoragePath)); }
+          catch(cleanupError) { console.warn('Temporary banner image cleanup failed:',cleanupError); }
+        }
+      } finally {
+        btn.disabled=false;
+        btn.textContent=bf('homeBannerEditId').value ? 'UPDATE BANNER' : 'SAVE BANNER';
+      }
+    });
 
     let deleteItemType = ""; let deleteItemId = "";
     window.openDeleteModal = function(type, id) {
