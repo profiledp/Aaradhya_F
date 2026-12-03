@@ -826,9 +826,27 @@
             productName: String(item.name || item.productName || "Product").trim()
           })).filter(item => item.productId && item.productName);
           if (!reviewProducts.length) return;
-          await setDoc(doc(db, "orderTracking", order.orderId), {
-            orderId: order.orderId, status: "Delivered", reviewProducts
-          }, { merge: true });
+          const orderSummary = order.items.map(item => {
+            const qty = Math.max(1, Number(item.qty ?? item.quantity) || 1);
+            const unitPrice = Number(item.price ?? item.sellingPrice ?? item.amount);
+            return {
+              name: String(item.name || item.productName || "Product").trim(),
+              qty, size: String(item.size || "").trim(),
+              color: String(item.color || item.colour || "").trim(),
+              ...(Number.isFinite(unitPrice) ? { lineTotal: unitPrice * qty } : {})
+            };
+          });
+          const stores = await inferOrderStores(order);
+          const trackingSummary = {
+            orderId: order.orderId, status: "Delivered", reviewProducts, orderSummary,
+            ...(stores.length ? { storeNames: stores } : {}),
+            ...(order.totalAmount != null && Number.isFinite(Number(order.totalAmount)) ? { totalAmount: Number(order.totalAmount) } : {}),
+            ...(order.paymentMode ? { paymentMode: String(order.paymentMode) } : {}),
+            ...((order.expectedDeliveryDate || order.estimatedDeliveryDate || order.deliveryDate) ? {
+              expectedDeliveryDate: String(order.expectedDeliveryDate || order.estimatedDeliveryDate || order.deliveryDate)
+            } : {})
+          };
+          await setDoc(doc(db, "orderTracking", order.orderId), trackingSummary, { merge: true });
         }));
         renderOrderCards(snap.docs);
       } catch(e) { ordersList.innerHTML = "Error loading orders."; }
@@ -1136,6 +1154,22 @@
                 productId: String(item.productId || item.productID || item.id || "").trim(),
                 productName: String(item.name || item.productName || "Product").trim()
               })).filter(item => item.productId && item.productName);
+              trackingUpdates.orderSummary = items.map(item => {
+                const qty = Math.max(1, Number(item.qty ?? item.quantity) || 1);
+                const unitPrice = Number(item.price ?? item.sellingPrice ?? item.amount);
+                return {
+                  name: String(item.name || item.productName || "Product").trim(),
+                  qty, size: String(item.size || "").trim(),
+                  color: String(item.color || item.colour || "").trim(),
+                  ...(Number.isFinite(unitPrice) ? { lineTotal: unitPrice * qty } : {})
+                };
+              });
+              const stores = await inferOrderStores(orderData);
+              if (stores.length) trackingUpdates.storeNames = stores;
+              if (orderData.totalAmount != null && Number.isFinite(Number(orderData.totalAmount))) trackingUpdates.totalAmount = Number(orderData.totalAmount);
+              if (orderData.paymentMode) trackingUpdates.paymentMode = String(orderData.paymentMode);
+              const estimate = orderData.expectedDeliveryDate || orderData.estimatedDeliveryDate || orderData.deliveryDate;
+              if (estimate) trackingUpdates.expectedDeliveryDate = String(estimate);
             }
             if (newStatus === "Cancelled" && cancellation) {
               trackingUpdates.cancellationReason = cancellation.reason;
