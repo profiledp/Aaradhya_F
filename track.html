@@ -35,6 +35,10 @@
     .cancel-reason-card{margin:16px 0;padding:15px 16px;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:10px;background:#fff7f7;color:#7f1d1d}
     .cancel-reason-card strong{display:block;margin-bottom:6px;color:#991b1b;font-size:14px}
     .cancel-reason-card p{margin:5px 0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+    #reviewModal > div { box-sizing:border-box; max-height:90vh; overflow:auto; }
+    #reviewModal input,#reviewModal select,#reviewModal textarea{font:inherit}
+    #reviewModal label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+    @media(max-width:480px){#reviewModal{padding:12px!important}#reviewModal>div{padding:20px!important;border-radius:14px}#reviewModal button{min-height:44px}}
   </style>
 
 </head>
@@ -91,15 +95,16 @@
   <div id="reviewModal" style="display: none; position: fixed; inset: 0; background: rgba(16,36,59,0.75); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; padding: 15px;">
     <div style="background: #fff; border-radius: 12px; padding: 30px; max-width: 420px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
       <h3 style="font: normal 22px Georgia, serif; color: var(--navy); margin: 0 0 20px; text-align: center;">Write a Review</h3>
+      <input type="hidden" id="reviewOrderId">
       <input type="hidden" id="reviewProductId">
       <input type="hidden" id="reviewProductName">
-      <div style="margin-bottom: 12px;"><label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 5px;">Your Name</label><input type="text" id="reviewName" placeholder="Enter your name" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; outline: none;"></div>
+      <div style="margin-bottom: 12px;"><label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 5px;">Your Name</label><input type="text" id="reviewName" maxlength="100" placeholder="Enter your name" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; outline: none;"></div>
       <div style="margin-bottom: 12px;"><label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 5px;">Rating</label>
         <select id="reviewRating" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; outline: none;">
           <option value="5">⭐⭐⭐⭐⭐ (5 Star)</option><option value="4">⭐⭐⭐⭐ (4 Star)</option><option value="3">⭐⭐⭐ (3 Star)</option><option value="2">⭐⭐ (2 Star)</option><option value="1">⭐ (1 Star)</option>
         </select>
       </div>
-      <div style="margin-bottom: 20px;"><label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 5px;">Comment</label><textarea id="reviewComment" rows="3" placeholder="Share your experience..." style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; resize: vertical; outline: none;"></textarea></div>
+      <div style="margin-bottom: 20px;"><label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 5px;">Comment</label><textarea id="reviewComment" maxlength="600" rows="3" placeholder="Share your experience..." style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; resize: vertical; outline: none;"></textarea></div>
       <div style="display: flex; gap: 10px;">
         <button id="reviewCancelBtn" style="flex: 1; padding: 12px; border: 1px solid #ccc; background: #fff; border-radius: 6px; cursor: pointer; font-weight: bold;">Cancel</button>
         <button id="reviewSubmitBtn" style="flex: 1; padding: 12px; border: none; background: var(--navy); color: #fff; border-radius: 6px; cursor: pointer; font-weight: bold;">Submit</button>
@@ -113,7 +118,7 @@
 
   <script type="module">
     import { getDb, normalizeOrderId } from "./shared.js";
-    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     const db = getDb();
     const STATUS_ORDER = ["Pending", "Confirmed", "Packed", "Out for Delivery", "Delivered"];
     const LABELS = STATUS_ORDER;
@@ -137,6 +142,26 @@
     const resultsDiv = document.getElementById("orderResults");
     const errorMsg = document.getElementById("errorMsg");
     const button = document.getElementById("trackBtn");
+    function reviewDocumentId(orderId, productId) {
+      return encodeURIComponent(`${orderId}__${productId}`);
+    }
+    function openReviewModal(orderId, product) {
+      document.getElementById("reviewOrderId").value = orderId;
+      document.getElementById("reviewProductId").value = product.productId;
+      document.getElementById("reviewProductName").value = product.productName;
+      document.getElementById("reviewName").value = "";
+      document.getElementById("reviewRating").value = "5";
+      document.getElementById("reviewComment").value = "";
+      document.getElementById("reviewModal").style.display = "flex";
+    }
+    function reviewButtons(record, orderId) {
+      if ((record.status || "") !== "Delivered" || !Array.isArray(record.reviewProducts) || !record.reviewProducts.length) return "";
+      return `<div class="review-invite" style="margin-top:18px;padding:14px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;">
+        <h4 style="margin:0 0 8px;color:#10243b;">⭐ How was your order?</h4>
+        <p style="margin:0 0 12px;color:#64748b;font-size:13px;">Your order is delivered. Share your experience for each product.</p>
+        <div style="display:grid;gap:8px;">${record.reviewProducts.map((p,i)=>`<button type="button" data-review-index="${i}" style="padding:10px 12px;border:1px solid #10243b;border-radius:7px;background:#10243b;color:#fff;font-weight:700;text-align:left;cursor:pointer;">Write review — ${safeText(p.productName || "Product")}</button>`).join("")}</div>
+      </div>`;
+    }
     async function trackOrder() {
       const orderId = normalizeOrderId(document.getElementById("trackOrderId").value);
       errorMsg.style.display = "none"; resultsDiv.innerHTML = "";
@@ -146,12 +171,54 @@
         const snap = await getDoc(doc(db, "orderTracking", orderId));
         if (!snap.exists()) { errorMsg.textContent = "Tracking record not found. Check the Order ID."; errorMsg.style.display = "block"; return; }
         const record = snap.data();
-        resultsDiv.innerHTML = `<div class="result-box" style="display:block;"><h3>Order ID: ${safeText(record.orderId || orderId)}</h3><p><strong>Order Date:</strong> ${safeText(record.orderDate || "—")}</p><p><strong>Current Status:</strong> ${safeText(record.status || "Pending")}</p>${renderTracker(record)}<p style="font-size:12px;color:#666;margin-top:16px;">For order details or help, contact Aaradhya Mart.</p><a class="action-btn" href="https://wa.me/918931911428?text=${encodeURIComponent("Hello Aaradhya Mart, I need help tracking order " + orderId)}" target="_blank" rel="noopener">💬 Contact Support on WhatsApp</a></div>`;
+        resultsDiv.innerHTML = `<div class="result-box" style="display:block;"><h3>Order ID: ${safeText(record.orderId || orderId)}</h3><p><strong>Order Date:</strong> ${safeText(record.orderDate || "—")}</p><p><strong>Current Status:</strong> ${safeText(record.status || "Pending")}</p>${renderTracker(record)}${reviewButtons(record, orderId)}<p style="font-size:12px;color:#666;margin-top:16px;">For order details or help, contact Aaradhya Mart.</p><a class="action-btn" href="https://wa.me/918931911428?text=${encodeURIComponent("Hello Aaradhya Mart, I need help tracking order " + orderId)}" target="_blank" rel="noopener">💬 Contact Support on WhatsApp</a></div>`;
+        resultsDiv.querySelectorAll("[data-review-index]").forEach(btn => btn.addEventListener("click", () => {
+          const product = record.reviewProducts[Number(btn.dataset.reviewIndex)];
+          if (product) openReviewModal(orderId, product);
+        }));
       } catch (err) { console.error(err); errorMsg.textContent = "Unable to check tracking right now. Please try again."; errorMsg.style.display = "block"; }
       finally { button.disabled = false; button.textContent = "Check Status"; }
     }
     button.addEventListener("click", trackOrder);
     document.getElementById("trackOrderId").addEventListener("keydown", e => { if (e.key === "Enter") trackOrder(); });
+    document.getElementById("reviewCancelBtn").addEventListener("click", () => {
+      document.getElementById("reviewModal").style.display = "none";
+    });
+    document.getElementById("reviewModal").addEventListener("click", e => {
+      if (e.target.id === "reviewModal") e.currentTarget.style.display = "none";
+    });
+    document.getElementById("reviewSubmitBtn").addEventListener("click", async () => {
+      const orderId = normalizeOrderId(document.getElementById("reviewOrderId").value);
+      const productId = document.getElementById("reviewProductId").value.trim();
+      const productName = document.getElementById("reviewProductName").value.trim();
+      const customerName = document.getElementById("reviewName").value.trim();
+      const rating = Number(document.getElementById("reviewRating").value);
+      const comment = document.getElementById("reviewComment").value.trim();
+      if (!orderId || !productId || !productName || !customerName || !comment) {
+        alert("Please fill in your name and review comment."); return;
+      }
+      if (customerName.length > 100 || comment.length < 5 || comment.length > 600 || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+        alert("Please check your name, rating and review (5–600 characters)."); return;
+      }
+      const submit = document.getElementById("reviewSubmitBtn");
+      submit.disabled = true; submit.textContent = "Submitting…";
+      try {
+        const reviewId = reviewDocumentId(orderId, productId);
+        const reviewRef = doc(db, "reviews", reviewId);
+        const existing = await getDoc(reviewRef);
+        if (existing.exists()) { alert("A review for this product and order has already been submitted. Thank you!"); document.getElementById("reviewModal").style.display = "none"; return; }
+        await setDoc(reviewRef, {
+          productId, productName, customerName, rating, comment: comment.slice(0, 600),
+          date: new Date().toLocaleString("en-IN")
+        });
+        alert("Thank you! Your review has been submitted.");
+        document.getElementById("reviewModal").style.display = "none";
+      } catch (err) {
+        console.error("Review submission failed:", err);
+        alert(err.code === "permission-denied" ? "Review could not be submitted. Please contact Aaradhya Mart support." : "Could not submit review. Please try again.");
+      } finally { submit.disabled = false; submit.textContent = "Submit"; }
+    });
+
     const param = new URLSearchParams(location.search).get("order");
     if (param) { document.getElementById("trackOrderId").value = normalizeOrderId(param); setTimeout(trackOrder, 250); }
   </script>
