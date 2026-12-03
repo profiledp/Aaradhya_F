@@ -579,6 +579,9 @@
 @media(max-width:700px){
  .am-home-banner{width:calc(100% - 24px);height:clamp(340px,108vw,440px);margin-top:12px;border-radius:14px}
  .am-home-banner-slide:before{background:linear-gradient(90deg,rgba(7,25,48,.94) 0%,rgba(7,25,48,.78) 58%,rgba(7,25,48,.42) 100%)}
+ .am-home-banner-slide.is-default:before{background:linear-gradient(180deg,rgba(7,25,48,.08) 0%,rgba(7,25,48,.24) 34%,rgba(7,25,48,.96) 100%)}
+ .am-home-banner-slide.is-default .am-home-banner-copy{align-self:flex-end;padding-top:24px;padding-bottom:42px}
+ .am-home-banner-slide.is-default picture img{object-position:center 42%}
  .am-home-banner-slide picture img{object-fit:cover;object-position:center}
  .am-home-banner-copy{width:100%;max-width:100%;padding:30px 42px 42px 22px}
  .am-home-banner-copy h1{font-size:clamp(28px,8vw,39px);line-height:1.06;max-width:100%;overflow-wrap:anywhere;margin-bottom:12px}
@@ -825,7 +828,11 @@
     <!-- DYNAMIC HOMEPAGE PROMOTIONAL BANNER -->
     <section class="am-home-banner" id="amHomeBanner" aria-label="Aaradhya Mart promotional banners">
       <div class="am-home-banner-track" id="amHomeBannerTrack">
-        <article class="am-home-banner-slide is-active">
+        <article class="am-home-banner-slide is-active is-default">
+          <picture class="am-home-banner-default-picture">
+            <source media="(max-width: 700px)" srcset="assets/images/aaradhya-mart-default-hero-mobile.jpg">
+            <img src="assets/images/aaradhya-mart-default-hero-desktop.jpg" alt="Aaradhya Mart fashion, grocery and custom printing store" fetchpriority="high">
+          </picture>
           <div class="am-home-banner-copy">
             <span class="am-home-banner-kicker">AARADHYA MART · BONGARIYA BAZAR</span>
             <span class="am-home-banner-badge">WELCOME OFFER</span>
@@ -833,7 +840,6 @@
             <p>Fashion, Kirana and Print — everything you need, all in one place.</p>
             <a class="am-home-banner-cta" href="#shops">Explore Stores →</a>
           </div>
-          <div class="am-home-banner-empty-art" aria-hidden="true"><span>🛍️</span><span>👕</span><span>🛒</span></div>
         </article>
       </div>
       <button class="am-home-banner-arrow prev" id="amHomeBannerPrev" type="button" aria-label="Previous banner">‹</button>
