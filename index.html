@@ -830,8 +830,8 @@
       <div class="am-home-banner-track" id="amHomeBannerTrack">
         <article class="am-home-banner-slide is-active is-default">
           <picture class="am-home-banner-default-picture">
-            <source media="(max-width: 700px)" srcset="assets/images/aaradhya-mart-default-hero-mobile.jpg">
-            <img src="assets/images/aaradhya-mart-default-hero-desktop.jpg" alt="Aaradhya Mart fashion, grocery and custom printing store" fetchpriority="high">
+            <source id="amDefaultHeroMobileSource" media="(max-width: 700px)" srcset="assets/images/aaradhya-mart-default-hero-mobile.jpg">
+            <img id="amDefaultHeroDesktopImage" src="assets/images/aaradhya-mart-default-hero-desktop.jpg" alt="Aaradhya Mart fashion, grocery and custom printing store" fetchpriority="high">
           </picture>
           <div class="am-home-banner-copy">
             <span class="am-home-banner-kicker">AARADHYA MART · BONGARIYA BAZAR</span>
@@ -1231,6 +1231,28 @@
       return String(value == null || value === '' ? fallback : value);
     }
 
+    // Admin-managed default hero image URLs. Local assets remain as offline-safe fallbacks.
+    async function loadDefaultHeroImageUrls() {
+      try {
+        const snap = await getDoc(doc(db, 'settings', 'banner'));
+        if (!snap.exists()) return;
+        const settings = snap.data() || {};
+        const desktopUrl = String(settings.defaultHeroDesktopUrl || '').trim();
+        const mobileUrl = String(settings.defaultHeroMobileUrl || '').trim();
+        const desktopImage = document.getElementById('amDefaultHeroDesktopImage');
+        const mobileSource = document.getElementById('amDefaultHeroMobileSource');
+        if (desktopImage && /^https:\/\//i.test(desktopUrl)) {
+          desktopImage.onerror = () => { desktopImage.onerror = null; desktopImage.src = 'assets/images/aaradhya-mart-default-hero-desktop.jpg'; };
+          desktopImage.src = desktopUrl;
+        }
+        if (mobileSource && /^https:\/\//i.test(mobileUrl)) {
+          mobileSource.srcset = mobileUrl;
+        }
+      } catch (error) {
+        console.warn('Default hero image settings unavailable; using bundled images.', error);
+      }
+    }
+
     function amShowBanner(index) {
       const slides = Array.from(document.querySelectorAll('#amHomeBannerTrack .am-home-banner-slide'));
       const dots = Array.from(document.querySelectorAll('#amHomeBannerDots .am-home-banner-dot'));
@@ -1352,6 +1374,8 @@
 
     document.getElementById('amHomeBannerPrev')?.addEventListener('click', () => amShowBanner(amBannerIndex - 1));
     document.getElementById('amHomeBannerNext')?.addEventListener('click', () => amShowBanner(amBannerIndex + 1));
+
+    loadDefaultHeroImageUrls();
 
     /* ============ FESTIVE BANNER ============ */
     async function loadFestiveBanner() {
