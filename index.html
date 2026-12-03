@@ -180,6 +180,7 @@
     .map-iframe { flex: 1; min-width: 300px; height: 380px; border-radius: 14px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
     .map-iframe iframe { width: 100%; height: 100%; border: 0; }
 
+
     /* ============ FESTIVE BANNER ============ */
     .festive-banner { display: none; background: linear-gradient(90deg, #d97706, #f59e0b); color: #fff; text-align: center; padding: 15px; font-size: 15px; font-weight: bold; text-decoration: none; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(217, 119, 6, 0.3); position: relative; overflow: hidden; }
     .festive-banner::before { content: "✨"; position: absolute; left: 10%; top: 50%; transform: translateY(-50%); font-size: 20px; opacity: 0.5; }
@@ -550,6 +551,37 @@
   @media(prefers-reduced-motion:reduce){.home-category-card img,.home-budget-card,.product-card{transition:none!important}}
   /* End homepage premium UI/UX refresh v6 */
 
+
+/* ===== Aaradhya Mart dynamic Flipkart-style homepage banner ===== */
+.am-home-banner{position:relative;width:min(1320px,calc(100% - 48px));height:382px;margin:18px auto 0;border-radius:18px;overflow:hidden;background:linear-gradient(105deg,#0b1f3a 0%,#173d67 62%,#d99a25 100%);box-shadow:0 14px 34px rgba(16,36,59,.13);isolation:isolate}
+.am-home-banner-track,.am-home-banner-slide{position:absolute;inset:0}
+.am-home-banner-slide{display:flex;align-items:center;opacity:0;visibility:hidden;transition:opacity .55s ease;pointer-events:none}
+.am-home-banner-slide.is-active{opacity:1;visibility:visible;pointer-events:auto}
+.am-home-banner-slide:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,25,48,.97) 0%,rgba(13,43,76,.91) 48%,rgba(13,43,76,.18) 100%);z-index:1}
+.am-home-banner-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.am-home-banner-copy{position:relative;z-index:2;width:min(650px,62%);padding:42px 6%;color:#fff}
+.am-home-banner-kicker{display:block;font-size:11px;letter-spacing:2.2px;font-weight:900;color:#ffe18a;text-transform:uppercase;margin-bottom:15px}
+.am-home-banner-badge{display:inline-block;background:#ffdf00;color:#10243b;padding:7px 13px;border-radius:5px;font-size:11px;font-weight:900;margin-bottom:17px}
+.am-home-banner-copy h1{font:900 clamp(34px,4.2vw,56px)/1.03 Arial,sans-serif;color:#fff;margin:0 0 14px;letter-spacing:-1.1px}
+.am-home-banner-copy h1 em{display:block;color:#ffdf7e;font-style:normal}
+.am-home-banner-copy p{font-size:15px;line-height:1.65;color:#f0f4fa;margin:0 0 24px;max-width:510px}
+.am-home-banner-cta{display:inline-flex;align-items:center;gap:8px;background:#ffdf00;color:#10243b;padding:14px 23px;border-radius:6px;text-decoration:none;font-weight:900;font-size:13px;transition:transform .2s,background .2s}
+.am-home-banner-cta:hover{background:#ffe95a;transform:translateY(-2px)}
+.am-home-banner-arrow[hidden],.am-home-banner-dots[hidden]{display:none!important}
+.am-home-banner-arrow{position:absolute;z-index:4;top:50%;transform:translateY(-50%);width:43px;height:43px;border:0;border-radius:50%;background:#fff;color:#10243b;box-shadow:0 3px 12px #0002;font-size:24px;cursor:pointer;display:grid;place-items:center}
+.am-home-banner-arrow.prev{left:16px}.am-home-banner-arrow.next{right:16px}
+.am-home-banner-dots{position:absolute;z-index:4;bottom:17px;left:50%;transform:translateX(-50%);display:flex;gap:7px}
+.am-home-banner-dot{width:8px;height:8px;border:0;border-radius:99px;background:#ffffff88;padding:0;cursor:pointer}
+.am-home-banner-dot.is-active{width:23px;background:#ffdf00}
+.am-home-banner-empty-art{position:absolute;right:9%;top:50%;transform:translateY(-50%);z-index:1;font-size:clamp(46px,7vw,84px);display:flex;gap:22px;filter:drop-shadow(0 8px 12px #0002)}
+@media(max-width:700px){.am-home-banner{width:calc(100% - 24px);height:310px;margin-top:12px;border-radius:14px}.am-home-banner-copy{width:85%;padding:28px 7%}.am-home-banner-copy h1{font-size:clamp(29px,8vw,42px)}.am-home-banner-copy p{font-size:12px;max-width:90%;margin-bottom:18px}.am-home-banner-kicker{font-size:9px;letter-spacing:1.4px}.am-home-banner-arrow{width:33px;height:33px;font-size:19px}.am-home-banner-arrow.prev{left:7px}.am-home-banner-arrow.next{right:7px}.am-home-banner-empty-art{right:7%;top:auto;bottom:22px;transform:none;font-size:35px;gap:7px;opacity:.55}.am-home-banner-dots{bottom:10px}}
+@media(prefers-reduced-motion:reduce){.am-home-banner-slide{transition:none}.am-home-banner-cta{transition:none}}
+/* Keep universal search filters from opening as a raw control row on focus */
+.am-universal-filter{display:none!important}
+.am-universal-filter.active{display:block!important;position:absolute!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;z-index:10000!important;background:#fff!important;border:1px solid #dbe2ea!important;border-radius:14px!important;box-shadow:0 16px 40px rgba(16,36,59,.18)!important;padding:12px!important}
+.am-filter-row select,.am-price-row input[type=number]{box-sizing:border-box!important;border:1px solid #d5dde6!important;border-radius:8px!important;background:#fff!important;padding:9px 10px!important;color:#10243b!important;font:12px Arial,sans-serif!important;min-height:36px!important}
+.am-price-row label{display:flex!important;align-items:center!important;gap:5px!important;font-size:11px!important;white-space:nowrap!important}
+
 </style>
   <style>
 
@@ -768,33 +800,23 @@
   </div>
   
   <main>
-    <!-- HERO -->
-    <section class="hero-new">
-      <div class="hero-shade"></div>
-      <div class="hero-grid">
-        <div class="hero-copy-new">
-          <span class="eyebrow">BONGARIYA BAZAR · AZAMGARH</span>
-          <h1>Everything you need,<br><em>all in one place.</em></h1>
-          <p>Shop Fashion, Kirana essentials and Print services in one local marketplace. Explore all three stores at Aaradhya Mart.</p>
-
-          <div class="hero-cta-row">
-            <a href="#shops" class="hero-btn-primary">Shop Now <span>→</span></a>
-            <button class="hero-btn-secondary" onclick="openDealsModal()">🔥 Today's Deals</button>
+    <!-- DYNAMIC HOMEPAGE PROMOTIONAL BANNER -->
+    <section class="am-home-banner" id="amHomeBanner" aria-label="Aaradhya Mart promotional banners">
+      <div class="am-home-banner-track" id="amHomeBannerTrack">
+        <article class="am-home-banner-slide is-active">
+          <div class="am-home-banner-copy">
+            <span class="am-home-banner-kicker">AARADHYA MART · BONGARIYA BAZAR</span>
+            <span class="am-home-banner-badge">WELCOME OFFER</span>
+            <h1>Big Savings.<em>Better Shopping.</em></h1>
+            <p>Fashion, Kirana and Print — everything you need, all in one place.</p>
+            <a class="am-home-banner-cta" href="#shops">Explore Stores →</a>
           </div>
-
-          <div class="hero-stats">
-            <div class="hero-stat"><strong>3</strong><span>Stores in One Mart</span></div>
-            <div class="hero-stat"><strong>Local</strong><span>Store Support</span></div>
-            <div class="hero-stat"><strong>Easy</strong><span>Shopping Help</span></div>
-          </div>
-        </div>
-
-        <div class="hero-collage">
-          <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=400&q=80" alt="Fashion" class="hero-collage-img img-1">
-          <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=400&q=80" alt="Grocery" class="hero-collage-img img-2">
-          <img src="https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?auto=format&fit=crop&w=400&q=80" alt="Custom Print" class="hero-collage-img img-3">
-        </div>
+          <div class="am-home-banner-empty-art" aria-hidden="true"><span>🛍️</span><span>👕</span><span>🛒</span></div>
+        </article>
       </div>
+      <button class="am-home-banner-arrow prev" id="amHomeBannerPrev" type="button" aria-label="Previous banner">‹</button>
+      <button class="am-home-banner-arrow next" id="amHomeBannerNext" type="button" aria-label="Next banner">›</button>
+      <div class="am-home-banner-dots" id="amHomeBannerDots" aria-label="Banner navigation"></div>
     </section>
 
     <a href="#" id="festiveBanner" class="festive-banner"></a>
@@ -1157,14 +1179,142 @@
         }).join('')+(filtered.length===0?'<div class="am-no-results">😕 No matching products. Try changing filters or search terms.</div>':'')+'</div>';
         resultsBox.classList.add('active');filterPanel.classList.add('active');
       }
-      input.addEventListener('focus',()=>{filterPanel.classList.add('active');renderUniversal();});
-      input.addEventListener('input',()=>{filterPanel.classList.add('active');renderUniversal();});
+      input.addEventListener('focus',()=>{if(input.value.trim())renderUniversal();});
+      input.addEventListener('input',()=>{if(input.value.trim()){renderUniversal();}else{resultsBox.classList.remove('active');filterPanel.classList.remove('active');summary.textContent='Start typing to search across all stores.';}});
       [storeSelect,categorySelect,sortSelect,minPrice,maxPrice,inStock].forEach(el=>el.addEventListener('change',renderUniversal));
       storeSelect.addEventListener('change',updateCategories);
       clearBtn.addEventListener('click',()=>{input.value='';storeSelect.value='All';sortSelect.value='relevance';minPrice.value='';maxPrice.value='';inStock.checked=false;updateCategories();categorySelect.value='All';renderUniversal();});
       updateCategories();
       document.addEventListener('click',e=>{if(!e.target.closest('.header-search-container')){resultsBox.classList.remove('active');filterPanel.classList.remove('active');}});
     }
+
+
+    /* ============ DYNAMIC HOMEPAGE BANNERS ============ */
+    let amBannerIndex = 0;
+    let amBannerTimer = null;
+
+    function amBannerSafeLink(value) {
+      const link = String(value || '#shops').trim();
+      if (/^(https?:\/\/|\/|#|[a-z0-9_-]+\.html(?:[?#].*)?)$/i.test(link)) return link;
+      return '#shops';
+    }
+
+    function amBannerText(value, fallback) {
+      return String(value == null || value === '' ? fallback : value);
+    }
+
+    function amShowBanner(index) {
+      const slides = Array.from(document.querySelectorAll('#amHomeBannerTrack .am-home-banner-slide'));
+      const dots = Array.from(document.querySelectorAll('#amHomeBannerDots .am-home-banner-dot'));
+      if (!slides.length) return;
+      amBannerIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === amBannerIndex));
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === amBannerIndex));
+    }
+
+    function amRenderBanners(items) {
+      const track = document.getElementById('amHomeBannerTrack');
+      const dots = document.getElementById('amHomeBannerDots');
+      if (!track || !dots || !items.length) return;
+
+      track.replaceChildren();
+      dots.replaceChildren();
+
+      items.forEach((banner, index) => {
+        const slide = document.createElement('article');
+        slide.className = 'am-home-banner-slide' + (index === 0 ? ' is-active' : '');
+
+        const imageUrl = String(banner.imageUrl || '').trim();
+        if (/^https:\/\//i.test(imageUrl)) {
+          const image = document.createElement('img');
+          image.src = imageUrl;
+          image.alt = amBannerText(banner.title, 'Aaradhya Mart offer');
+          image.loading = index === 0 ? 'eager' : 'lazy';
+          image.onerror = () => image.remove();
+          slide.appendChild(image);
+        }
+
+        const copy = document.createElement('div');
+        copy.className = 'am-home-banner-copy';
+
+        const kicker = document.createElement('span');
+        kicker.className = 'am-home-banner-kicker';
+        kicker.textContent = 'AARADHYA MART · BONGARIYA BAZAR';
+
+        const badge = document.createElement('span');
+        badge.className = 'am-home-banner-badge';
+        badge.textContent = amBannerText(banner.badge, 'SPECIAL OFFER');
+
+        const heading = document.createElement('h1');
+        const title = amBannerText(banner.title, 'Big Savings. Better Shopping.');
+        const titleParts = title.split('|');
+        heading.append(document.createTextNode(titleParts[0]));
+        if (titleParts.length > 1) {
+          const emphasis = document.createElement('em');
+          emphasis.textContent = titleParts.slice(1).join('|');
+          heading.appendChild(emphasis);
+        }
+
+        const description = document.createElement('p');
+        description.textContent = amBannerText(banner.subtitle, 'Discover offers at Aaradhya Mart.');
+
+        const cta = document.createElement('a');
+        cta.className = 'am-home-banner-cta';
+        cta.href = amBannerSafeLink(banner.link);
+        cta.textContent = amBannerText(banner.buttonText, 'Shop Now') + ' →';
+
+        copy.append(kicker, badge, heading, description, cta);
+        slide.appendChild(copy);
+
+        if (!imageUrl) {
+          const art = document.createElement('div');
+          art.className = 'am-home-banner-empty-art';
+          art.setAttribute('aria-hidden', 'true');
+          art.textContent = '🛍️ 👕 🛒';
+          slide.appendChild(art);
+        }
+        track.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'am-home-banner-dot' + (index === 0 ? ' is-active' : '');
+        dot.setAttribute('aria-label', 'Go to banner ' + (index + 1));
+        dot.addEventListener('click', () => amShowBanner(index));
+        dots.appendChild(dot);
+      });
+
+      const multiple = items.length > 1;
+      const prev = document.getElementById('amHomeBannerPrev');
+      const next = document.getElementById('amHomeBannerNext');
+      prev.hidden = !multiple;
+      next.hidden = !multiple;
+      dots.hidden = !multiple;
+
+      if (amBannerTimer) clearInterval(amBannerTimer);
+      if (multiple) amBannerTimer = setInterval(() => amShowBanner(amBannerIndex + 1), 5000);
+    }
+
+    async function loadHomeBanners() {
+      try {
+        const snapshot = await getDocs(collection(db, 'homeBanners'));
+        const now = new Date();
+        const banners = [];
+        snapshot.forEach(item => {
+          const banner = item.data() || {};
+          if (banner.active !== true) return;
+          if (banner.startDate && new Date(banner.startDate + 'T00:00:00') > now) return;
+          if (banner.endDate && new Date(banner.endDate + 'T23:59:59') < now) return;
+          banners.push({ id: item.id, ...banner });
+        });
+        banners.sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+        if (banners.length) amRenderBanners(banners);
+      } catch (error) {
+        console.warn('Homepage banners could not be loaded; showing default banner.', error);
+      }
+    }
+
+    document.getElementById('amHomeBannerPrev')?.addEventListener('click', () => amShowBanner(amBannerIndex - 1));
+    document.getElementById('amHomeBannerNext')?.addEventListener('click', () => amShowBanner(amBannerIndex + 1));
 
     /* ============ FESTIVE BANNER ============ */
     async function loadFestiveBanner() {
@@ -1428,6 +1578,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       updateGlobalCart();
       initHeaderSearch();
+      loadHomeBanners();
       loadFestiveBanner();
       loadBannerCoupons();
       loadFeatured();
