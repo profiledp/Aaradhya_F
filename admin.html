@@ -817,6 +817,19 @@
         const q = query(collection(db, "orders"), orderBy("orderDate", "desc"));
         const snap = await getDocs(q);
         if(snap.empty) { ordersList.innerHTML = "<p>No orders found.</p>"; return; }
+        // Ensure older Delivered orders also expose only product names/IDs to the public tracker for reviews.
+        await Promise.all(snap.docs.map(async d => {
+          const order = d.data();
+          if (order.status !== "Delivered" || !order.orderId || !Array.isArray(order.items)) return;
+          const reviewProducts = order.items.map(item => ({
+            productId: String(item.productId || item.productID || item.id || "").trim(),
+            productName: String(item.name || item.productName || "Product").trim()
+          })).filter(item => item.productId && item.productName);
+          if (!reviewProducts.length) return;
+          await setDoc(doc(db, "orderTracking", order.orderId), {
+            orderId: order.orderId, status: "Delivered", reviewProducts
+          }, { merge: true });
+        }));
         renderOrderCards(snap.docs);
       } catch(e) { ordersList.innerHTML = "Error loading orders."; }
     }
@@ -1118,6 +1131,12 @@
             const trackingData = trackingSnap && trackingSnap.exists() ? trackingSnap.data() : {};
             const trackingHistory = { ...(trackingData.statusHistory || orderData.statusHistory || {}), [newStatus]: timeStr };
             const trackingUpdates = { orderId: orderData.orderId, status: newStatus, statusHistory: trackingHistory };
+            if (newStatus === "Delivered") {
+              trackingUpdates.reviewProducts = items.map(item => ({
+                productId: String(item.productId || item.productID || item.id || "").trim(),
+                productName: String(item.name || item.productName || "Product").trim()
+              })).filter(item => item.productId && item.productName);
+            }
             if (newStatus === "Cancelled" && cancellation) {
               trackingUpdates.cancellationReason = cancellation.reason;
               trackingUpdates.cancellationDetails = cancellation.details || "";
@@ -1191,20 +1210,34 @@
       loadCoupons();
     };
 
-    async function loadReviews() {
-      const snap = await getDocs(collection(db, "reviews"));
-      document.getElementById("reviewsList").innerHTML = snap.docs.map(d => {
-        const r = d.data();
-        return `
-          <div class="order-card" style="border-left: 4px solid #f59e0b;">
-            <h4><span>${r.productName}</span> <span style="color:#f59e0b;">${'⭐'.repeat(r.rating)}</span></h4>
-            <p><strong>Customer:</strong> ${r.customerName} | <strong>Date:</strong> ${r.date}</p>
-            <p><strong>Comment:</strong> ${r.comment}</p>
-            <p style="margin-top:10px;"><button class="btn btn-danger" onclick="deleteReview('${d.id}')" style="padding:5px 10px; font-size:11px;">Delete</button></p>
-          </div>`;
-      }).join("");
+    function escapeReviewText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
     }
-    window.deleteReview = async (id) => { await deleteDoc(doc(db, "reviews", id)); loadReviews(); showToast("Review Deleted!"); };
+    async function loadReviews() {
+      const list = document.getElementById("reviewsList");
+      list.innerHTML = "<p>Loading reviews…</p>";
+      try {
+        const snap = await getDocs(collection(db, "reviews"));
+        if (snap.empty) { list.innerHTML = '<p style="color:#64748b;padding:16px 0;">No customer reviews yet. Reviews submitted after delivery will appear here.</p>'; return; }
+        const reviews = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+        reviews.sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
+        list.innerHTML = reviews.map(r => `
+          <div class="order-card" style="border-left:4px solid #f59e0b;">
+            <h4 style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <span>${escapeReviewText(r.productName || "Product")}</span>
+              <span style="color:#f59e0b;">${"⭐".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}</span>
+            </h4>
+            <p><strong>Customer:</strong> ${escapeReviewText(r.customerName || "Customer")} | <strong>Date:</strong> ${escapeReviewText(r.date || "—")}</p>
+            ${r.orderId ? `<p><strong>Order ID:</strong> ${escapeReviewText(r.orderId)}</p>` : ""}
+            <p style="overflow-wrap:anywhere;"><strong>Comment:</strong> ${escapeReviewText(r.comment || "")}</p>
+            <p style="margin-top:10px;"><button class="btn btn-danger" onclick="deleteReview('${encodeURIComponent(r.id)}')" style="padding:7px 12px;font-size:12px;">Delete Review</button></p>
+          </div>`).join("");
+      } catch (error) {
+        console.error("Review loading failed:", error);
+        list.innerHTML = '<p style="color:#b91c1c;">Could not load reviews. Check Firebase permissions and try again.</p>';
+      }
+    }
+    window.deleteReview = async (encodedId) => { try { const id = decodeURIComponent(encodedId); await deleteDoc(doc(db, "reviews", id)); await loadReviews(); showToast("Review Deleted!"); } catch (error) { console.error(error); showToast("Could not delete review.", "error"); } };
 
     async function loadSettings() {
       try {
