@@ -35,6 +35,15 @@
     .cancel-reason-card{margin:16px 0;padding:15px 16px;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:10px;background:#fff7f7;color:#7f1d1d}
     .cancel-reason-card strong{display:block;margin-bottom:6px;color:#991b1b;font-size:14px}
     .cancel-reason-card p{margin:5px 0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+    .public-order-summary{margin:16px 0;padding:15px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+    .public-order-summary h4{margin:0 0 12px;color:#10243b;font:600 16px Georgia,serif}
+    .public-order-summary .summary-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    .public-order-summary .summary-chip{font-size:11px;padding:5px 8px;border-radius:20px;background:#f1f5f9;color:#334155}
+    .public-order-summary .summary-item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #eef2f7;font-size:13px}
+    .public-order-summary .summary-item span:first-child{min-width:0;overflow-wrap:anywhere}
+    .public-order-summary .summary-total{display:flex;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #dbe2ea;font-weight:800;color:#10243b}
+    .delivery-estimate{margin:12px 0;padding:10px 12px;border-radius:8px;background:#f0fdf4;color:#166534;font-size:13px}
+    @media(max-width:480px){.public-order-summary{padding:12px}.public-order-summary .summary-item{font-size:12px}}
     #reviewModal > div { box-sizing:border-box; max-height:90vh; overflow:auto; }
     #reviewModal input,#reviewModal select,#reviewModal textarea{font:inherit}
     #reviewModal label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
@@ -154,6 +163,28 @@
       document.getElementById("reviewComment").value = "";
       document.getElementById("reviewModal").style.display = "flex";
     }
+    function renderPublicOrderSummary(record) {
+      const items = Array.isArray(record.orderSummary) ? record.orderSummary : [];
+      const stores = Array.isArray(record.storeNames) ? record.storeNames.filter(Boolean) : [];
+      if (!items.length && !stores.length && record.totalAmount == null) return "";
+      const itemHtml = items.map(item => {
+        const name = safeText(item.name || "Product");
+        const qty = Math.max(1, Number(item.qty) || 1);
+        const detail = [item.size, item.color].filter(Boolean).map(safeText).join(" · ");
+        return `<div class="summary-item"><span><strong>${name}</strong>${detail ? `<small style="display:block;color:#64748b;margin-top:3px;">${detail}</small>` : ""}<small style="display:block;color:#64748b;margin-top:3px;">Qty: ${qty}</small></span><span>${item.lineTotal != null ? `₹${safeText(Number(item.lineTotal).toLocaleString("en-IN"))}` : ""}</span></div>`;
+      }).join("");
+      return `<section class="public-order-summary" aria-label="Order summary">
+        <h4>🛍️ Order Summary</h4>
+        ${stores.length ? `<div class="summary-meta">${stores.map(store => `<span class="summary-chip">${safeText(store)} Store</span>`).join("")}</div>` : ""}
+        ${itemHtml}
+        ${record.totalAmount != null ? `<div class="summary-total"><span>Order Total</span><span>₹${safeText(Number(record.totalAmount).toLocaleString("en-IN"))}</span></div>` : ""}
+        ${record.paymentMode ? `<p style="margin:9px 0 0;font-size:12px;color:#64748b;">Payment: ${safeText(record.paymentMode)}</p>` : ""}
+      </section>`;
+    }
+    function renderDeliveryEstimate(record) {
+      const value = record.expectedDeliveryDate || "";
+      return value ? `<div class="delivery-estimate">📅 <strong>Expected Delivery:</strong> ${safeText(value)}</div>` : "";
+    }
     function reviewButtons(record, orderId) {
       if ((record.status || "") !== "Delivered" || !Array.isArray(record.reviewProducts) || !record.reviewProducts.length) return "";
       return `<div class="review-invite" style="margin-top:18px;padding:14px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;">
@@ -171,7 +202,7 @@
         const snap = await getDoc(doc(db, "orderTracking", orderId));
         if (!snap.exists()) { errorMsg.textContent = "Tracking record not found. Check the Order ID."; errorMsg.style.display = "block"; return; }
         const record = snap.data();
-        resultsDiv.innerHTML = `<div class="result-box" style="display:block;"><h3>Order ID: ${safeText(record.orderId || orderId)}</h3><p><strong>Order Date:</strong> ${safeText(record.orderDate || "—")}</p><p><strong>Current Status:</strong> ${safeText(record.status || "Pending")}</p>${renderTracker(record)}${reviewButtons(record, orderId)}<p style="font-size:12px;color:#666;margin-top:16px;">For order details or help, contact Aaradhya Mart.</p><a class="action-btn" href="https://wa.me/918931911428?text=${encodeURIComponent("Hello Aaradhya Mart, I need help tracking order " + orderId)}" target="_blank" rel="noopener">💬 Contact Support on WhatsApp</a></div>`;
+        resultsDiv.innerHTML = `<div class="result-box" style="display:block;"><h3>Order ID: ${safeText(record.orderId || orderId)}</h3><p><strong>Order Date:</strong> ${safeText(record.orderDate || "—")}</p><p><strong>Current Status:</strong> ${safeText(record.status || "Pending")}</p>${renderDeliveryEstimate(record)}${renderTracker(record)}${renderPublicOrderSummary(record)}${reviewButtons(record, orderId)}<p style="font-size:12px;color:#666;margin-top:16px;">For order details or help, contact Aaradhya Mart.</p><a class="action-btn" href="https://wa.me/918931911428?text=${encodeURIComponent("Hello Aaradhya Mart, I need help tracking order " + orderId)}" target="_blank" rel="noopener">💬 Contact Support on WhatsApp</a></div>`;
         resultsDiv.querySelectorAll("[data-review-index]").forEach(btn => btn.addEventListener("click", () => {
           const product = record.reviewProducts[Number(btn.dataset.reviewIndex)];
           if (product) openReviewModal(orderId, product);
