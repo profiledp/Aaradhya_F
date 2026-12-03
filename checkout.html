@@ -30,6 +30,12 @@
     .coupon-box input { flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 6px; text-transform: uppercase; }
     .coupon-box button { padding: 10px 20px; background: var(--navy); color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
     .coupon-msg { font-size: 12px; font-weight: bold; margin-top: 5px; display: none; }
+    .coupon-applied-panel { display:none; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:8px 0 12px; padding:11px 12px; border:1px solid #a7e5c5; background:#f0fdf4; border-radius:8px; }
+    .coupon-applied-copy { min-width:0; color:#166534; font-size:13px; font-weight:700; }
+    .coupon-applied-copy small { display:block; margin-top:3px; color:#15803d; font-size:11px; font-weight:500; }
+    .coupon-remove-btn { flex:0 0 auto; border:1px solid #dc2626; background:#fff; color:#b91c1c; border-radius:6px; padding:8px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .coupon-remove-btn:hover { background:#fef2f2; }
+    @media(max-width:480px) { .coupon-box { gap:7px; } .coupon-box button { padding:10px 14px; } .coupon-applied-panel { align-items:flex-start; } }
     
     .available-coupons { margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 15px; }
     .available-coupons h5 { font-size: 11px; color: #856404; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -161,7 +167,13 @@
             <input type="text" id="couponCodeInput" placeholder="Enter Coupon Code">
             <button type="button" id="applyCouponBtn">APPLY</button>
           </div>
-          <div id="couponMsg" class="coupon-msg"></div>
+          <div id="couponMsg" class="coupon-msg" aria-live="polite"></div>
+          <div id="couponAppliedPanel" class="coupon-applied-panel" role="status" aria-live="polite">
+            <div class="coupon-applied-copy">✓ Coupon <span id="appliedCouponCode"></span> applied
+              <small>You saved ₹<span id="appliedCouponSaving">0</span></small>
+            </div>
+            <button type="button" id="removeCouponBtn" class="coupon-remove-btn">✕ Remove</button>
+          </div>
           
           <div class="available-coupons" id="couponsListBox" style="display:none;">
             <h5>Available Offers</h5>
@@ -329,11 +341,40 @@
     window.selectCoupon = function(code) { document.getElementById("couponCodeInput").value = code; document.getElementById("applyCouponBtn").click(); }
 
     function updateTotals() {
-      finalTotal = currentSubtotal - currentDiscount;
-      document.getElementById("subTotalTxt").textContent = currentSubtotal; document.getElementById("finalTotalTxt").textContent = finalTotal;
-      if(currentDiscount > 0) { document.getElementById("discountTxtRow").style.display = "block"; document.getElementById("discountTxt").textContent = currentDiscount; }
-      else { document.getElementById("discountTxtRow").style.display = "none"; }
+      finalTotal = Math.max(0, currentSubtotal - currentDiscount);
+      document.getElementById("subTotalTxt").textContent = currentSubtotal;
+      document.getElementById("finalTotalTxt").textContent = finalTotal;
+      if(currentDiscount > 0 && appliedCoupon) {
+        document.getElementById("discountTxtRow").style.display = "block";
+        document.getElementById("discountTxt").textContent = currentDiscount;
+        document.getElementById("couponAppliedPanel").style.display = "flex";
+        document.getElementById("appliedCouponCode").textContent = appliedCoupon;
+        document.getElementById("appliedCouponSaving").textContent = currentDiscount;
+        document.getElementById("couponCodeInput").value = appliedCoupon;
+        document.getElementById("couponCodeInput").disabled = true;
+        document.getElementById("applyCouponBtn").style.display = "none";
+      } else {
+        document.getElementById("discountTxtRow").style.display = "none";
+        document.getElementById("couponAppliedPanel").style.display = "none";
+        document.getElementById("couponCodeInput").disabled = false;
+        document.getElementById("applyCouponBtn").style.display = "";
+      }
     }
+
+    document.getElementById("removeCouponBtn").addEventListener("click", () => {
+      currentDiscount = 0;
+      appliedCoupon = "";
+      appliedCouponDocId = "";
+      const input = document.getElementById("couponCodeInput");
+      input.disabled = false;
+      input.value = "";
+      const msg = document.getElementById("couponMsg");
+      msg.style.display = "block";
+      msg.style.color = "#64748b";
+      msg.textContent = "Coupon removed. You can apply another code.";
+      updateTotals();
+      input.focus();
+    });
 
     document.getElementById("applyCouponBtn").onclick = async () => {
       const code = document.getElementById("couponCodeInput").value.trim().toUpperCase(); const msg = document.getElementById("couponMsg");
