@@ -197,6 +197,8 @@
       .mobile-product-empty { padding:24px 12px; text-align:center; color:#64748b; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px; }
     }
 
+    #homeBannerManager .banner-admin-card{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:center;padding:12px;border:1px solid #e5e7eb;border-radius:12px;margin:10px 0;background:#fff}#homeBannerManager .banner-admin-card img{width:150px;height:82px;object-fit:cover;border-radius:8px;background:#f1f5f9}#homeBannerManager .banner-admin-card h4{margin:0 0 5px;color:#172337}#homeBannerManager .banner-admin-card p{margin:0 0 5px;font-size:12px;color:#64748b}#homeBannerManager .banner-admin-actions{display:flex;gap:7px;flex-wrap:wrap}#homeBannerManager .banner-admin-actions button{padding:7px 10px;border:0;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer}#homeBannerManager .banner-edit{background:#eaf2ff;color:#1d4ed8}#homeBannerManager .banner-delete{background:#fee2e2;color:#b91c1c}#homeBannerManager .banner-state{display:inline-block;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800}#homeBannerManager .banner-state.active{background:#dcfce7;color:#166534}#homeBannerManager .banner-state.inactive{background:#f1f5f9;color:#475569}@media(max-width:650px){#homeBannerManager .banner-admin-card{grid-template-columns:88px 1fr}#homeBannerManager .banner-admin-card img{width:88px;height:70px}#homeBannerManager .banner-admin-actions{grid-column:1/-1}}
+
   </style>
 </head>
 <body>
@@ -386,6 +388,14 @@
           <div class="form-field full"><button type="submit" class="btn btn-primary">SAVE SETTINGS</button></div>
         </form>
       </div>
+      <div class="admin-panel" id="homeBannerManager"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><div><h2 style="margin-bottom:5px;">🖼️ Homepage Promotional Banners</h2><p style="font-size:13px;color:#64748b;margin:0;">Flipkart-style homepage slider ko yahin se manage karein.</p></div><button type="button" class="btn btn-primary" id="bannerNewBtn">＋ Add New Banner</button></div>
+      <form id="homeBannerForm" class="grid-form" style="margin-top:20px;padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fbfcfe;"><input type="hidden" id="homeBannerEditId"><input type="hidden" id="homeBannerExistingImage">
+      <div class="form-field"><label>Banner Title *</label><input id="homeBannerTitle" maxlength="90" required placeholder="Winter Collection Sale"></div><div class="form-field"><label>Offer Badge</label><input id="homeBannerBadge" maxlength="35" placeholder="UP TO 40% OFF"></div>
+      <div class="form-field full"><label>Description</label><input id="homeBannerSubtitle" maxlength="180" placeholder="Short offer details"></div><div class="form-field"><label>Button Text</label><input id="homeBannerButton" maxlength="25" value="Shop Now"></div><div class="form-field"><label>Button Link *</label><input id="homeBannerLink" required placeholder="fashion.html or #shops"></div>
+      <div class="form-field full"><label>Banner Image *</label><input id="homeBannerImage" type="file" accept="image/png,image/jpeg,image/webp"><small style="display:block;color:#64748b;margin-top:5px;">JPG, PNG or WebP · maximum 5 MB · recommended 1600 × 600 px</small><div id="homeBannerImagePreview" style="margin-top:10px;"></div></div>
+      <div class="form-field"><label>Start Date (optional)</label><input id="homeBannerStart" type="date"></div><div class="form-field"><label>End Date (optional)</label><input id="homeBannerEnd" type="date"></div><div class="form-field"><label>Display Order</label><input id="homeBannerOrder" type="number" min="0" value="1"></div><div class="form-field"><label>Visibility</label><select id="homeBannerActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+      <div class="form-field full" style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-primary" type="submit" id="homeBannerSaveBtn">SAVE BANNER</button><button class="btn" type="button" id="homeBannerCancelBtn" style="background:#e5e7eb;color:#172337;">CANCEL</button></div><p class="form-field full" id="homeBannerFormMessage" style="font-size:12px;color:#64748b;margin:0;">Active banners inside their date range rotate automatically.</p></form>
+      <div style="margin-top:20px;"><h3>Saved Banners</h3><div id="homeBannerList">Open Settings to load banners.</div></div></div>
     </div>
   </div>
 
@@ -458,11 +468,13 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, increment, query, orderBy, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
 
     const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
+    const storage = getStorage(app);
 
     let allProducts = [];
     let currentImagesArray = [];
@@ -519,7 +531,7 @@
       else if(tabName === 'orders') loadOrders();
       else if(tabName === 'coupons') loadCoupons();
       else if(tabName === 'reviews') loadReviews();
-      else if(tabName === 'settings') loadSettings();
+      else if(tabName === 'settings') { loadSettings(); loadHomeBannerList(); }
     };
 
     // ✅ FIX: Handles both Enter key AND commas/spaces
@@ -817,37 +829,6 @@
         const q = query(collection(db, "orders"), orderBy("orderDate", "desc"));
         const snap = await getDocs(q);
         if(snap.empty) { ordersList.innerHTML = "<p>No orders found.</p>"; return; }
-        // Ensure older Delivered orders also expose only product names/IDs to the public tracker for reviews.
-        await Promise.all(snap.docs.map(async d => {
-          const order = d.data();
-          if (order.status !== "Delivered" || !order.orderId || !Array.isArray(order.items)) return;
-          const reviewProducts = order.items.map(item => ({
-            productId: String(item.productId || item.productID || item.id || "").trim(),
-            productName: String(item.name || item.productName || "Product").trim()
-          })).filter(item => item.productId && item.productName);
-          if (!reviewProducts.length) return;
-          const orderSummary = order.items.map(item => {
-            const qty = Math.max(1, Number(item.qty ?? item.quantity) || 1);
-            const unitPrice = Number(item.price ?? item.sellingPrice ?? item.amount);
-            return {
-              name: String(item.name || item.productName || "Product").trim(),
-              qty, size: String(item.size || "").trim(),
-              color: String(item.color || item.colour || "").trim(),
-              ...(Number.isFinite(unitPrice) ? { lineTotal: unitPrice * qty } : {})
-            };
-          });
-          const stores = await inferOrderStores(order);
-          const trackingSummary = {
-            orderId: order.orderId, status: "Delivered", reviewProducts, orderSummary,
-            ...(stores.length ? { storeNames: stores } : {}),
-            ...(order.totalAmount != null && Number.isFinite(Number(order.totalAmount)) ? { totalAmount: Number(order.totalAmount) } : {}),
-            ...(order.paymentMode ? { paymentMode: String(order.paymentMode) } : {}),
-            ...((order.expectedDeliveryDate || order.estimatedDeliveryDate || order.deliveryDate) ? {
-              expectedDeliveryDate: String(order.expectedDeliveryDate || order.estimatedDeliveryDate || order.deliveryDate)
-            } : {})
-          };
-          await setDoc(doc(db, "orderTracking", order.orderId), trackingSummary, { merge: true });
-        }));
         renderOrderCards(snap.docs);
       } catch(e) { ordersList.innerHTML = "Error loading orders."; }
     }
@@ -1149,28 +1130,6 @@
             const trackingData = trackingSnap && trackingSnap.exists() ? trackingSnap.data() : {};
             const trackingHistory = { ...(trackingData.statusHistory || orderData.statusHistory || {}), [newStatus]: timeStr };
             const trackingUpdates = { orderId: orderData.orderId, status: newStatus, statusHistory: trackingHistory };
-            if (newStatus === "Delivered") {
-              trackingUpdates.reviewProducts = items.map(item => ({
-                productId: String(item.productId || item.productID || item.id || "").trim(),
-                productName: String(item.name || item.productName || "Product").trim()
-              })).filter(item => item.productId && item.productName);
-              trackingUpdates.orderSummary = items.map(item => {
-                const qty = Math.max(1, Number(item.qty ?? item.quantity) || 1);
-                const unitPrice = Number(item.price ?? item.sellingPrice ?? item.amount);
-                return {
-                  name: String(item.name || item.productName || "Product").trim(),
-                  qty, size: String(item.size || "").trim(),
-                  color: String(item.color || item.colour || "").trim(),
-                  ...(Number.isFinite(unitPrice) ? { lineTotal: unitPrice * qty } : {})
-                };
-              });
-              const stores = await inferOrderStores(orderData);
-              if (stores.length) trackingUpdates.storeNames = stores;
-              if (orderData.totalAmount != null && Number.isFinite(Number(orderData.totalAmount))) trackingUpdates.totalAmount = Number(orderData.totalAmount);
-              if (orderData.paymentMode) trackingUpdates.paymentMode = String(orderData.paymentMode);
-              const estimate = orderData.expectedDeliveryDate || orderData.estimatedDeliveryDate || orderData.deliveryDate;
-              if (estimate) trackingUpdates.expectedDeliveryDate = String(estimate);
-            }
             if (newStatus === "Cancelled" && cancellation) {
               trackingUpdates.cancellationReason = cancellation.reason;
               trackingUpdates.cancellationDetails = cancellation.details || "";
@@ -1244,34 +1203,20 @@
       loadCoupons();
     };
 
-    function escapeReviewText(value) {
-      return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
-    }
     async function loadReviews() {
-      const list = document.getElementById("reviewsList");
-      list.innerHTML = "<p>Loading reviews…</p>";
-      try {
-        const snap = await getDocs(collection(db, "reviews"));
-        if (snap.empty) { list.innerHTML = '<p style="color:#64748b;padding:16px 0;">No customer reviews yet. Reviews submitted after delivery will appear here.</p>'; return; }
-        const reviews = snap.docs.map(d => ({ id:d.id, ...d.data() }));
-        reviews.sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
-        list.innerHTML = reviews.map(r => `
-          <div class="order-card" style="border-left:4px solid #f59e0b;">
-            <h4 style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-              <span>${escapeReviewText(r.productName || "Product")}</span>
-              <span style="color:#f59e0b;">${"⭐".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}</span>
-            </h4>
-            <p><strong>Customer:</strong> ${escapeReviewText(r.customerName || "Customer")} | <strong>Date:</strong> ${escapeReviewText(r.date || "—")}</p>
-            ${r.orderId ? `<p><strong>Order ID:</strong> ${escapeReviewText(r.orderId)}</p>` : ""}
-            <p style="overflow-wrap:anywhere;"><strong>Comment:</strong> ${escapeReviewText(r.comment || "")}</p>
-            <p style="margin-top:10px;"><button class="btn btn-danger" onclick="deleteReview('${encodeURIComponent(r.id)}')" style="padding:7px 12px;font-size:12px;">Delete Review</button></p>
-          </div>`).join("");
-      } catch (error) {
-        console.error("Review loading failed:", error);
-        list.innerHTML = '<p style="color:#b91c1c;">Could not load reviews. Check Firebase permissions and try again.</p>';
-      }
+      const snap = await getDocs(collection(db, "reviews"));
+      document.getElementById("reviewsList").innerHTML = snap.docs.map(d => {
+        const r = d.data();
+        return `
+          <div class="order-card" style="border-left: 4px solid #f59e0b;">
+            <h4><span>${r.productName}</span> <span style="color:#f59e0b;">${'⭐'.repeat(r.rating)}</span></h4>
+            <p><strong>Customer:</strong> ${r.customerName} | <strong>Date:</strong> ${r.date}</p>
+            <p><strong>Comment:</strong> ${r.comment}</p>
+            <p style="margin-top:10px;"><button class="btn btn-danger" onclick="deleteReview('${d.id}')" style="padding:5px 10px; font-size:11px;">Delete</button></p>
+          </div>`;
+      }).join("");
     }
-    window.deleteReview = async (encodedId) => { try { const id = decodeURIComponent(encodedId); await deleteDoc(doc(db, "reviews", id)); await loadReviews(); showToast("Review Deleted!"); } catch (error) { console.error(error); showToast("Could not delete review.", "error"); } };
+    window.deleteReview = async (id) => { await deleteDoc(doc(db, "reviews", id)); loadReviews(); showToast("Review Deleted!"); };
 
     async function loadSettings() {
       try {
@@ -1291,6 +1236,16 @@
       });
       showToast("Banner Settings Saved!");
     };
+
+    // HOMEPAGE BANNER MANAGER
+    const bf=id=>document.getElementById(id), bEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function resetBannerForm(){bf('homeBannerForm').reset();bf('homeBannerEditId').value='';bf('homeBannerExistingImage').value='';bf('homeBannerButton').value='Shop Now';bf('homeBannerOrder').value='1';bf('homeBannerActive').value='true';bf('homeBannerImagePreview').innerHTML='';bf('homeBannerSaveBtn').textContent='SAVE BANNER';}
+    bf('bannerNewBtn').addEventListener('click',resetBannerForm);bf('homeBannerCancelBtn').addEventListener('click',resetBannerForm);
+    bf('homeBannerImage').addEventListener('change',()=>{const f=bf('homeBannerImage').files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>5*1024*1024){bf('homeBannerImage').value='';showToast('Use JPG, PNG or WebP up to 5 MB.','error');return;}const u=URL.createObjectURL(f);bf('homeBannerImagePreview').innerHTML=`<img src="${u}" alt="Preview" style="width:min(100%,480px);max-height:150px;object-fit:cover;border-radius:8px;">`;});
+    async function loadHomeBannerList(){const box=bf('homeBannerList');try{const snap=await getDocs(collection(db,'homeBanners')),rows=[];snap.forEach(d=>rows.push({id:d.id,...d.data()}));rows.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));if(!rows.length){box.innerHTML='<p>No banners yet. Click Add New Banner.</p>';return;}box.innerHTML=rows.map(b=>`<div class="banner-admin-card"><img src="${bEsc(b.imageUrl||'https://placehold.co/320x160?text=Banner')}" alt="Banner" onerror="this.src='https://placehold.co/320x160?text=Banner'"><div><h4>${bEsc(b.title||'Untitled')}</h4><p>${bEsc(b.badge||'OFFER')} · Order ${Number(b.sortOrder)||0}</p><p>${bEsc(b.subtitle||'')}</p><span class="banner-state ${b.active===true?'active':'inactive'}">${b.active===true?'ACTIVE':'INACTIVE'}</span></div><div class="banner-admin-actions"><button class="banner-edit" type="button" data-edit="${bEsc(b.id)}">EDIT</button><button class="banner-delete" type="button" data-del="${bEsc(b.id)}">DELETE</button></div></div>`).join('');box.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>editBanner(rows.find(b=>b.id===x.dataset.edit)));box.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>removeBanner(x.dataset.del));}catch(e){console.error(e);box.innerHTML='<p style="color:#b91c1c">Could not load banners. Check Firestore rules.</p>';}}
+    function editBanner(b){if(!b)return;bf('homeBannerEditId').value=b.id;bf('homeBannerExistingImage').value=b.imageUrl||'';bf('homeBannerTitle').value=b.title||'';bf('homeBannerBadge').value=b.badge||'';bf('homeBannerSubtitle').value=b.subtitle||'';bf('homeBannerButton').value=b.buttonText||'Shop Now';bf('homeBannerLink').value=b.link||'#shops';bf('homeBannerStart').value=b.startDate||'';bf('homeBannerEnd').value=b.endDate||'';bf('homeBannerOrder').value=Number(b.sortOrder)||0;bf('homeBannerActive').value=b.active===true?'true':'false';bf('homeBannerImagePreview').innerHTML=b.imageUrl?`<img src="${bEsc(b.imageUrl)}" alt="Current banner" style="width:min(100%,480px);max-height:150px;object-fit:cover;border-radius:8px;">`:'';bf('homeBannerSaveBtn').textContent='UPDATE BANNER';bf('homeBannerManager').scrollIntoView({behavior:'smooth'});}
+    async function removeBanner(id){if(!confirm('Delete this homepage banner?'))return;try{const r=doc(db,'homeBanners',id),s=await getDoc(r);if(s.exists()&&s.data().storagePath){try{await deleteObject(storageRef(storage,s.data().storagePath));}catch(e){console.warn('Image cleanup skipped',e);}}await deleteDoc(r);showToast('Banner deleted!');await loadHomeBannerList();}catch(e){console.error(e);showToast('Could not delete banner. Check permissions.','error');}}
+    bf('homeBannerForm').addEventListener('submit',async e=>{e.preventDefault();const btn=bf('homeBannerSaveBtn'),title=bf('homeBannerTitle').value.trim(),link=bf('homeBannerLink').value.trim(),start=bf('homeBannerStart').value,end=bf('homeBannerEnd').value,file=bf('homeBannerImage').files[0],edit=bf('homeBannerEditId').value;if(!title||!link||(!file&&!bf('homeBannerExistingImage').value)){showToast('Title, link and banner image are required.','error');return;}if(start&&end&&end<start){showToast('End date must be on or after start date.','error');return;}btn.disabled=true;btn.textContent='SAVING…';try{const r=edit?doc(db,'homeBanners',edit):doc(collection(db,'homeBanners'));let imageUrl=bf('homeBannerExistingImage').value,storagePath='';if(file){if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>5*1024*1024)throw Error('Image must be JPG, PNG or WebP under 5 MB.');storagePath=`home-banners/${r.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const up=storageRef(storage,storagePath);await uploadBytes(up,file,{contentType:file.type});imageUrl=await getDownloadURL(up);}const old=edit?await getDoc(r):null;await setDoc(r,{title,badge:bf('homeBannerBadge').value.trim(),subtitle:bf('homeBannerSubtitle').value.trim(),buttonText:bf('homeBannerButton').value.trim()||'Shop Now',link,imageUrl,storagePath:storagePath||(old?.data()?.storagePath||''),startDate:start,endDate:end,sortOrder:Math.max(0,Number(bf('homeBannerOrder').value)||0),active:bf('homeBannerActive').value==='true',updatedAt:new Date().toISOString()},{merge:true});showToast(edit?'Banner updated!':'Banner added!');resetBannerForm();await loadHomeBannerList();}catch(err){console.error(err);showToast(err.message||'Could not save banner. Check Firebase rules.','error');}finally{btn.disabled=false;btn.textContent=bf('homeBannerEditId').value?'UPDATE BANNER':'SAVE BANNER';}});
 
     let deleteItemType = ""; let deleteItemId = "";
     window.openDeleteModal = function(type, id) {
