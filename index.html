@@ -558,6 +558,8 @@
 .am-home-banner-slide{display:flex;align-items:center;opacity:0;visibility:hidden;transition:opacity .55s ease;pointer-events:none}
 .am-home-banner-slide.is-active{opacity:1;visibility:visible;pointer-events:auto}
 .am-home-banner-slide:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,25,48,.97) 0%,rgba(13,43,76,.91) 48%,rgba(13,43,76,.18) 100%);z-index:1}
+.am-home-banner-slide picture{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0}
+.am-home-banner-slide picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .am-home-banner-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .am-home-banner-copy{position:relative;z-index:2;width:min(650px,62%);padding:42px 6%;color:#fff}
 .am-home-banner-kicker{display:block;font-size:11px;letter-spacing:2.2px;font-weight:900;color:#ffe18a;text-transform:uppercase;margin-bottom:15px}
@@ -574,7 +576,27 @@
 .am-home-banner-dot{width:8px;height:8px;border:0;border-radius:99px;background:#ffffff88;padding:0;cursor:pointer}
 .am-home-banner-dot.is-active{width:23px;background:#ffdf00}
 .am-home-banner-empty-art{position:absolute;right:9%;top:50%;transform:translateY(-50%);z-index:1;font-size:clamp(46px,7vw,84px);display:flex;gap:22px;filter:drop-shadow(0 8px 12px #0002)}
-@media(max-width:700px){.am-home-banner{width:calc(100% - 24px);height:310px;margin-top:12px;border-radius:14px}.am-home-banner-copy{width:85%;padding:28px 7%}.am-home-banner-copy h1{font-size:clamp(29px,8vw,42px)}.am-home-banner-copy p{font-size:12px;max-width:90%;margin-bottom:18px}.am-home-banner-kicker{font-size:9px;letter-spacing:1.4px}.am-home-banner-arrow{width:33px;height:33px;font-size:19px}.am-home-banner-arrow.prev{left:7px}.am-home-banner-arrow.next{right:7px}.am-home-banner-empty-art{right:7%;top:auto;bottom:22px;transform:none;font-size:35px;gap:7px;opacity:.55}.am-home-banner-dots{bottom:10px}}
+@media(max-width:700px){
+ .am-home-banner{width:calc(100% - 24px);height:clamp(340px,108vw,440px);margin-top:12px;border-radius:14px}
+ .am-home-banner-slide:before{background:linear-gradient(90deg,rgba(7,25,48,.94) 0%,rgba(7,25,48,.78) 58%,rgba(7,25,48,.42) 100%)}
+ .am-home-banner-slide picture img{object-fit:cover;object-position:center}
+ .am-home-banner-copy{width:100%;max-width:100%;padding:30px 42px 42px 22px}
+ .am-home-banner-copy h1{font-size:clamp(28px,8vw,39px);line-height:1.06;max-width:100%;overflow-wrap:anywhere;margin-bottom:12px}
+ .am-home-banner-copy p{font-size:12px;line-height:1.55;max-width:100%;margin-bottom:17px}
+ .am-home-banner-kicker{font-size:9px;letter-spacing:1.2px;margin-bottom:12px}
+ .am-home-banner-badge{font-size:10px;padding:7px 10px;margin-bottom:13px}
+ .am-home-banner-cta{padding:12px 16px;font-size:12px}
+ .am-home-banner-arrow{width:31px;height:31px;font-size:18px;top:auto;bottom:12px;transform:none}
+ .am-home-banner-arrow.prev{left:12px}.am-home-banner-arrow.next{right:12px}
+ .am-home-banner-empty-art{right:8%;top:auto;bottom:50px;transform:none;font-size:30px;gap:5px;opacity:.42}
+ .am-home-banner-dots{bottom:22px}
+}
+@media(max-width:380px){
+ .am-home-banner{height:360px}
+ .am-home-banner-copy{padding-left:18px;padding-right:38px}
+ .am-home-banner-copy h1{font-size:28px}
+ .am-home-banner-arrow{width:28px;height:28px}
+}
 @media(prefers-reduced-motion:reduce){.am-home-banner-slide{transition:none}.am-home-banner-cta{transition:none}}
 /* Keep universal search filters from opening as a raw control row on focus */
 .am-universal-filter{display:none!important}
@@ -1225,13 +1247,22 @@
         slide.className = 'am-home-banner-slide' + (index === 0 ? ' is-active' : '');
 
         const imageUrl = String(banner.imageUrl || '').trim();
+        const mobileImageUrl = String(banner.mobileImageUrl || '').trim();
         if (/^https:\/\//i.test(imageUrl)) {
+          const picture = document.createElement('picture');
+          if (/^https:\/\//i.test(mobileImageUrl)) {
+            const mobileSource = document.createElement('source');
+            mobileSource.media = '(max-width: 700px)';
+            mobileSource.srcset = mobileImageUrl;
+            picture.appendChild(mobileSource);
+          }
           const image = document.createElement('img');
           image.src = imageUrl;
           image.alt = amBannerText(banner.title, 'Aaradhya Mart offer');
           image.loading = index === 0 ? 'eager' : 'lazy';
-          image.onerror = () => image.remove();
-          slide.appendChild(image);
+          image.onerror = () => picture.remove();
+          picture.appendChild(image);
+          slide.appendChild(picture);
         }
 
         const copy = document.createElement('div');
