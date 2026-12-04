@@ -1645,3 +1645,100 @@ img { max-width: 100%; }
     width: min(600px, calc(100% - 40px));
   }
 }
+
+
+/* ==========================================================
+   AARADHYA MART — FINAL MOBILE HEADER + TRUST BADGES FIX
+   Keeps the mobile search bar and all four trust badges visible.
+   Scoped to the homepage header/trust strip only.
+   ========================================================== */
+@media screen and (max-width: 768px) {
+  /* The earlier responsive rule hides this search container.
+     Re-enable it on phones and place it below the brand/actions row. */
+  .site-header .header-search-container {
+    display: block !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    position: relative !important;
+  }
+
+  .site-header .header-search-input {
+    display: block !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Force a true 2-by-2 grid so none of the trust badges are clipped
+     or pushed outside the visible mobile row. */
+  .trust-badges-bar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(30px, auto)) !important;
+    grid-auto-flow: row !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    gap: 8px 6px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 84px !important;
+    max-height: none !important;
+    padding: 10px 8px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    flex-wrap: unset !important;
+  }
+
+  .trust-badges-bar > .trust-badge,
+  .trust-badges-bar > .trust-badge:nth-child(1),
+  .trust-badges-bar > .trust-badge:nth-child(2),
+  .trust-badges-bar > .trust-badge:nth-child(3),
+  .trust-badges-bar > .trust-badge:nth-child(4) {
+    display: flex !important;
+    position: static !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 30px !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    flex: none !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #34465a !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+  }
+
+  .trust-badges-bar > .trust-badge svg {
+    display: inline-block !important;
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  .trust-badges-bar {
+    column-gap: 3px !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+
+  .trust-badges-bar > .trust-badge {
+    font-size: 9px !important;
+    gap: 5px !important;
+  }
+}
+/* ===== END FINAL MOBILE HEADER + TRUST BADGES FIX ===== */
