@@ -790,91 +790,6 @@
 @media(max-width:600px){.ai-drawer{left:0;right:0;bottom:0;width:100%;height:min(88dvh,780px);border-radius:20px 20px 0 0;transform-origin:bottom center;transform:translate3d(0,44px,0) scale(.96)}.ai-drawer.open{transform:translate3d(0,0,0) scale(1)}.ai-launcher-dock{z-index:10019}.ai-drawer-backdrop{z-index:10018}}
 @media(prefers-reduced-motion:reduce){.ai-drawer,.ai-drawer-backdrop,.ai-drawer.open,.ai-drawer-bar,.ai-drawer-close,.ai-fab{transition:none!important;animation:none!important;transform:none!important}}
 </style>
-
-<style id="am-trust-badges-mobile-final">
-/* Aaradhya Mart: definitive mobile trust-strip fix */
-#amTrustBadges {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-}
-@media screen and (max-width: 760px) {
-  #amTrustBadges {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-template-rows: repeat(2, minmax(38px, auto)) !important;
-    grid-auto-flow: row !important;
-    align-items: center !important;
-    justify-items: stretch !important;
-    gap: 7px 4px !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 100px !important;
-    max-height: none !important;
-    margin: 0 !important;
-    padding: 10px 6px !important;
-    box-sizing: border-box !important;
-    overflow: visible !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-  #amTrustBadges > .trust-badge,
-  #amTrustBadges > .trust-badge:nth-child(1),
-  #amTrustBadges > .trust-badge:nth-child(2),
-  #amTrustBadges > .trust-badge:nth-child(3),
-  #amTrustBadges > .trust-badge:nth-child(4) {
-    display: flex !important;
-    position: static !important;
-    grid-column: auto !important;
-    grid-row: auto !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 38px !important;
-    max-height: none !important;
-    margin: 0 !important;
-    padding: 2px 0 !important;
-    flex: none !important;
-    transform: none !important;
-    clip: auto !important;
-    clip-path: none !important;
-    white-space: nowrap !important;
-    overflow: visible !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    color: #34465a !important;
-    font-size: 10px !important;
-    line-height: 1.25 !important;
-  }
-  #amTrustBadges > .trust-badge svg {
-    display: inline-block !important;
-    flex: 0 0 18px !important;
-    width: 18px !important;
-    height: 18px !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-}
-@media screen and (max-width: 380px) {
-  #amTrustBadges { column-gap: 2px !important; padding-left: 3px !important; padding-right: 3px !important; }
-  #amTrustBadges > .trust-badge { font-size: 9px !important; gap: 4px !important; }
-}
-/* Keep mobile product search visible even if an older stylesheet hides it */
-@media screen and (max-width: 768px) {
-  .site-header .header-search-container {
-    display: block !important;
-    grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
-    width: 100% !important;
-    max-width: none !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-  }
-}
-</style>
-
 </head>
 <body>
 
@@ -885,6 +800,20 @@
     <div class="header-search-container">
       <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search for Products, Brands and More..." autocomplete="off">
       <div id="headerSearchResults" class="header-search-results"></div>
+      <div class="am-universal-filter" id="amUniversalFilter" aria-label="Universal product search filters">
+        <div class="am-filter-row">
+          <select id="amStoreFilter" aria-label="Store"><option value="All">All Stores</option><option value="Fashion">Fashion</option><option value="Kirana">Kirana</option><option value="Print">Print</option></select>
+          <select id="amCategoryFilter" aria-label="Category"><option value="All">All Categories</option></select>
+          <select id="amSortFilter" aria-label="Sort products"><option value="relevance">Relevance</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name A–Z</option></select>
+        </div>
+        <div class="am-filter-row am-price-row">
+          <label>Min ₹ <input id="amMinPrice" type="number" min="0" placeholder="0"></label>
+          <label>Max ₹ <input id="amMaxPrice" type="number" min="0" placeholder="Any"></label>
+          <label class="am-stock-label"><input id="amInStock" type="checkbox"> In stock only</label>
+          <button id="amClearFilters" type="button">Clear</button>
+        </div>
+        <div class="am-filter-summary" id="amFilterSummary">Start typing to search across all stores.</div>
+      </div>
     </div>
 
     <div class="header-actions" style="display: flex; gap: 8px; align-items: center;">
@@ -900,7 +829,7 @@
   </section>
 
   <!-- TRUST BADGES -->
-  <div class="trust-badges-bar" id="amTrustBadges">
+  <div class="trust-badges-bar">
     <div class="trust-badge"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>100% Secure</div>
     <div class="trust-badge"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>Fast Delivery</div>
     <div class="trust-badge"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>Cash on Delivery</div>
@@ -1253,86 +1182,50 @@
       const snap = await getDocs(collection(db, "products"));
       snap.forEach(d => allProductsForSearch.push({ id: d.id, ...d.data() }));
       window.allProductsForSearch = allProductsForSearch;
-
       const input = document.getElementById("headerSearchInput");
       const resultsBox = document.getElementById("headerSearchResults");
-      if (!input || !resultsBox) return;
-
-      const priceOf = p => {
-        const raw = p.price ?? p.sellingPrice ?? p.selling_price ?? '';
-        const value = Number(String(raw).replace(/[^0-9.]/g, ''));
-        return Number.isFinite(value) ? value : 0;
-      };
-      const textOf = p => [
-        p.name, p.category, p.store, p.description, p.brand,
-        p.tags, p.color, p.colors, p.size, p.sizes
-      ].flat().filter(Boolean).join(' ').toLowerCase();
-      const storeFile = s => ({
-        Fashion: 'fashion.html',
-        Kirana: 'kirana.html',
-        Print: 'print.html'
-      }[s] || 'index.html');
-      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
-
-      function renderSearchResults() {
-        const query = input.value.trim().toLowerCase();
-        if (!query) {
-          resultsBox.classList.remove('active');
-          resultsBox.replaceChildren();
-          return;
-        }
-
-        const matches = allProductsForSearch
-          .filter(product => textOf(product).includes(query))
-          .slice(0, 12);
-
-        const cards = matches.map(product => {
-          const rawImage = String(
-            product.image || product.imageUrl || product.images?.[0] || ''
-          ).split(',')[0].trim();
-          const image = rawImage || 'https://placehold.co/120x120?text=Product';
-          const name = escapeHtml(product.name || 'Product');
-          const category = escapeHtml(product.category || 'General');
-          const store = escapeHtml(product.store || '');
-          const destination = storeFile(product.store);
-          const price = priceOf(product).toLocaleString('en-IN');
-
-          return `<a class="am-universal-card" href="${destination}">
-            <img src="${escapeHtml(image)}" alt="${name}" loading="lazy"
-              onerror="this.src='https://placehold.co/120x120?text=Product'">
-            <span class="am-card-text">
-              <strong>${name}</strong>
-              <small>${category}${store ? ' · ' + store : ''}</small>
-              <b>₹${price}</b>
-            </span>
-          </a>`;
-        }).join('');
-
-        resultsBox.innerHTML = `
-          <div class="am-universal-results">
-            ${cards || '<div class="am-no-results">No matching products. Try another search.</div>'}
-          </div>`;
-        resultsBox.classList.add('active');
+      const filterPanel = document.getElementById("amUniversalFilter");
+      const storeSelect = document.getElementById("amStoreFilter");
+      const categorySelect = document.getElementById("amCategoryFilter");
+      const sortSelect = document.getElementById("amSortFilter");
+      const minPrice = document.getElementById("amMinPrice");
+      const maxPrice = document.getElementById("amMaxPrice");
+      const inStock = document.getElementById("amInStock");
+      const summary = document.getElementById("amFilterSummary");
+      const clearBtn = document.getElementById("amClearFilters");
+      let filtered = [];
+      const priceOf = p => { const n=Number(String(p.price ?? p.sellingPrice ?? p.selling_price ?? '').replace(/[^0-9.]/g,'')); return Number.isFinite(n)?n:0; };
+      const textOf = p => [p.name,p.category,p.store,p.description,p.brand,p.tags,p.color,p.colors,p.size,p.sizes].flat().filter(Boolean).join(' ').toLowerCase();
+      const storeFile = s => ({Fashion:'fashion.html',Kirana:'kirana.html',Print:'print.html'}[s] || 'index.html');
+      function updateCategories(){
+        const store=storeSelect.value;
+        const cats=[...new Set(allProductsForSearch.filter(p=>store==='All'||p.store===store).map(p=>p.category).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+        const current=categorySelect.value;categorySelect.innerHTML='<option value="All">All Categories</option>'+cats.map(c=>`<option value="${String(c).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[x]))}">${String(c).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[x]))}</option>`).join('');
+        if(cats.includes(current))categorySelect.value=current;
       }
-
-      input.addEventListener('input', renderSearchResults);
-      input.addEventListener('focus', () => {
-        if (input.value.trim()) renderSearchResults();
-      });
-      input.addEventListener('keydown', event => {
-        if (event.key === 'Escape') {
-          resultsBox.classList.remove('active');
-          resultsBox.replaceChildren();
-          input.blur();
-        }
-      });
-      document.addEventListener('click', event => {
-        if (!event.target.closest('.header-search-container')) {
-          resultsBox.classList.remove('active');
-        }
-      });
+      function renderUniversal(){
+        const q=input.value.trim().toLowerCase();const store=storeSelect.value;const cat=categorySelect.value;const sort=sortSelect.value;
+        const min=minPrice.value===''?0:Number(minPrice.value);const max=maxPrice.value===''?Infinity:Number(maxPrice.value);
+        filtered=allProductsForSearch.filter(p=>{
+          if(store!=='All'&&p.store!==store)return false;if(cat!=='All'&&p.category!==cat)return false;
+          if(q&&!textOf(p).includes(q))return false;const price=priceOf(p);if(price<min||price>max)return false;
+          if(inStock.checked&&Number(p.stock)<=0)return false;return true;
+        });
+        if(sort==='low')filtered.sort((a,b)=>priceOf(a)-priceOf(b));else if(sort==='high')filtered.sort((a,b)=>priceOf(b)-priceOf(a));else if(sort==='name')filtered.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+        summary.textContent=`${filtered.length} product${filtered.length===1?'':'s'} found · ${store==='All'?'All Stores':store}${q?' · Search: '+q:''}`;
+        resultsBox.innerHTML='<div class="am-universal-results">'+filtered.slice(0,12).map(p=>{
+          const raw=String(p.image||p.imageUrl||p.images?.[0]||'').split(',')[0].trim();const img=raw||'https://placehold.co/120x120?text=Product';const name=String(p.name||'Product');const safeName=name.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[x]));const store=String(p.store||'');const file=storeFile(store);
+          return `<a class="am-universal-card" href="${file}"><img src="${img}" alt="${safeName}" onerror="this.src='https://placehold.co/120x120?text=Product'"><span class="am-card-text"><strong>${safeName}</strong><small>${String(p.category||'General')} · ${store}</small><b>₹${priceOf(p).toLocaleString('en-IN')}</b></span></a>`;
+        }).join('')+(filtered.length===0?'<div class="am-no-results">😕 No matching products. Try changing filters or search terms.</div>':'')+'</div>';
+        resultsBox.classList.add('active');filterPanel.classList.add('active');
+      }
+      input.addEventListener('focus',()=>{if(input.value.trim())renderUniversal();});
+      input.addEventListener('input',()=>{if(input.value.trim()){renderUniversal();}else{resultsBox.classList.remove('active');filterPanel.classList.remove('active');summary.textContent='Start typing to search across all stores.';}});
+      [storeSelect,categorySelect,sortSelect,minPrice,maxPrice,inStock].forEach(el=>el.addEventListener('change',renderUniversal));
+      storeSelect.addEventListener('change',updateCategories);
+      clearBtn.addEventListener('click',()=>{input.value='';storeSelect.value='All';sortSelect.value='relevance';minPrice.value='';maxPrice.value='';inStock.checked=false;updateCategories();categorySelect.value='All';renderUniversal();});
+      updateCategories();
+      document.addEventListener('click',e=>{if(!e.target.closest('.header-search-container')){resultsBox.classList.remove('active');filterPanel.classList.remove('active');}});
     }
 
 
