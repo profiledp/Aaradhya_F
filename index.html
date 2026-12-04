@@ -772,6 +772,19 @@
     .header-actions .header-cart-btn{padding:8px 9px!important}
   }
 </style>
+
+<style id="aaradhyaAiDrawerStyles">
+.ai-drawer-backdrop{position:fixed;inset:0;background:rgba(7,18,32,.48);z-index:10020;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.ai-drawer-backdrop.open{opacity:1;visibility:visible}
+.ai-drawer{position:fixed;z-index:10021;right:18px;bottom:18px;width:min(440px,calc(100vw - 36px));height:min(760px,calc(100vh - 36px));background:#fff;border:1px solid #dce3eb;border-radius:20px;box-shadow:0 24px 80px rgba(7,18,32,.28);overflow:hidden;display:flex;flex-direction:column;transform:translateY(18px) scale(.98);opacity:0;visibility:hidden;transition:transform .22s,opacity .22s,visibility .22s}
+.ai-drawer.open{transform:translateY(0) scale(1);opacity:1;visibility:visible}
+.ai-drawer-bar{height:48px;flex:0 0 48px;background:#10243b;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:700 13px Arial,sans-serif}
+.ai-drawer-close{border:0;background:rgba(255,255,255,.14);color:#fff;width:30px;height:30px;border-radius:50%;font-size:21px;cursor:pointer}
+.ai-drawer iframe{width:100%;height:calc(100% - 48px);border:0;display:block;background:#fff}
+.ai-fab{cursor:pointer}
+@media(max-width:600px){.ai-drawer{left:0;right:0;bottom:0;width:100%;height:min(88dvh,780px);border-radius:18px 18px 0 0}.ai-launcher-dock{z-index:10019}.ai-drawer-backdrop{z-index:10018}}
+@media(prefers-reduced-motion:reduce){.ai-drawer,.ai-drawer-backdrop{transition:none}}
+</style>
 </head>
 <body>
 
@@ -1643,7 +1656,7 @@
     });
   </script>
 
-  <!-- Aaradhya Assistant is hosted on its own page -->
+  <!-- Aaradhya Assistant opens in a homepage side drawer -->
   <div class="ai-launcher-dock" aria-label="Quick support actions">
     <a class="ai-dock-link track" href="track.html" aria-label="Track Order" title="Track Order">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v11H3z"/><path d="M14 10h4l3 3v5h-7z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="17.5" cy="18.5" r="1.5"/></svg><span class="dock-tip">Track Order</span>
@@ -1651,7 +1664,7 @@
     <a class="ai-dock-link whatsapp" href="https://wa.me/918931911428?text=Namaste%2C%20Aaradhya%20Mart%20se%20support%20chahiye." target="_blank" rel="noopener" aria-label="WhatsApp Support" title="WhatsApp Support">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2.7A13.2 13.2 0 0 0 4.7 22.7L3 29l6.5-1.7A13.2 13.2 0 1 0 16 2.7zm0 2.4a10.8 10.8 0 0 1 0 21.6c-1.8 0-3.6-.5-5.1-1.3l-.4-.2-3.8 1 1-3.7-.3-.5A10.8 10.8 0 0 1 16 5.1zm-5.1 5.7c-.3 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.7.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4l-2.1-1c-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-.9-2.2c-.2-.5-.4-.5-.6-.5z"/></svg><span class="dock-tip">WhatsApp Support</span>
     </a>
-    <a class="ai-fab" href="ai.html"><span class="ai-dot"></span> Ask Aaradhya</a>
+    <button class="ai-fab" id="openAaradhyaAI" type="button" aria-haspopup="dialog" aria-controls="aaradhyaAiDrawer"><span class="ai-dot"></span> Ask Aaradhya</button>
   </div>
 <script>
 (function(){
@@ -1677,5 +1690,25 @@
 })();
 </script>
 
+
+<div class="ai-drawer-backdrop" id="aaradhyaAiBackdrop"></div>
+<aside class="ai-drawer" id="aaradhyaAiDrawer" role="dialog" aria-modal="true" aria-label="Ask Aaradhya shopping assistant">
+  <div class="ai-drawer-bar"><span>✦ Aaradhya Shopping Assistant</span><button class="ai-drawer-close" id="closeAaradhyaAI" type="button" aria-label="Close assistant">×</button></div>
+  <iframe id="aaradhyaAiFrame" title="Aaradhya Shopping Assistant" loading="lazy"></iframe>
+</aside>
+<script id="aaradhyaAiDrawerScript">
+(function(){
+ const fab=document.getElementById('openAaradhyaAI'),drawer=document.getElementById('aaradhyaAiDrawer'),backdrop=document.getElementById('aaradhyaAiBackdrop'),close=document.getElementById('closeAaradhyaAI'),frame=document.getElementById('aaradhyaAiFrame');
+ if(!fab||!drawer||!backdrop||!close||!frame)return;
+ let loaded=false,pendingQuestion='';
+ function sendPendingQuestion(){if(!pendingQuestion)return;try{frame.contentWindow.postMessage({type:'AARADHYA_AI_QUESTION',question:pendingQuestion},location.origin);pendingQuestion='';}catch(e){}}
+ frame.addEventListener('load',sendPendingQuestion);
+ function openAI(url){if(!loaded){frame.src='ai.html?embed=1';loaded=true;}drawer.classList.add('open');backdrop.classList.add('open');document.body.style.overflow='hidden';if(url){const q=new URL(url,location.href).searchParams.get('q');if(q){pendingQuestion=q;if(frame.contentDocument&&frame.contentDocument.readyState==='complete')sendPendingQuestion();}}}
+ function closeAI(){drawer.classList.remove('open');backdrop.classList.remove('open');document.body.style.overflow='';fab.focus();}
+ fab.addEventListener('click',()=>openAI());close.addEventListener('click',closeAI);backdrop.addEventListener('click',closeAI);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.contains('open'))closeAI();});
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="ai.html"]');if(!a)return;e.preventDefault();openAI(a.getAttribute('href'));});
+ window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='AARADHYA_AI_CLOSE')return;closeAI();});
+})();
+</script>
 </body>
 </html>
