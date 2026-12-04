@@ -1707,7 +1707,18 @@
  function closeAI(){drawer.classList.remove('open');backdrop.classList.remove('open');document.body.style.overflow='';fab.focus();}
  fab.addEventListener('click',()=>openAI());close.addEventListener('click',closeAI);backdrop.addEventListener('click',closeAI);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.contains('open'))closeAI();});
  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="ai.html"]');if(!a)return;e.preventDefault();openAI(a.getAttribute('href'));});
- window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='AARADHYA_AI_CLOSE')return;closeAI();});
+ window.addEventListener('message',e=>{
+   if(e.origin!==location.origin||!e.data)return;
+   if(e.data.type==='AARADHYA_AI_CLOSE'){closeAI();return;}
+   if(e.data.type==='AARADHYA_AI_NAVIGATE' && typeof e.data.href==='string'){
+     try{
+       const target=new URL(e.data.href,location.href);
+       if(target.origin!==location.origin)return;
+       closeAI();
+       window.location.assign(target.href);
+     }catch(err){console.warn('Blocked invalid assistant navigation',err);}
+   }
+ });
 })();
 </script>
 </body>
