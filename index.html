@@ -594,6 +594,53 @@
     .ai-dock-link .dock-tip{position:absolute;bottom:calc(100% + 9px);background:#10243b;color:#fff;padding:5px 8px;border-radius:6px;font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
     .ai-dock-link:hover .dock-tip{opacity:1}
     @media(max-width:600px){.ai-launcher-dock{right:8px;bottom:82px;gap:5px;padding:5px}.ai-fab{padding:10px 12px;font-size:12px}.ai-dock-link{width:36px;height:36px}.ai-dock-link svg{width:19px;height:19px}}
+
+  /* ===== Mobile trust badges visibility fix ===== */
+  @media (max-width: 650px) {
+    .site-header {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto !important;
+      grid-template-rows: auto auto !important;
+    }
+    .header-search-container {
+      grid-column: 1 / -1 !important;
+      grid-row: 2 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+    }
+    .trust-badges-bar {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-auto-flow: row !important;
+      align-items: center !important;
+      justify-items: center !important;
+      gap: 8px 10px !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 76px !important;
+      box-sizing: border-box !important;
+      padding: 10px 12px !important;
+      overflow: visible !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+    .trust-badges-bar .trust-badge {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 28px !important;
+      flex: none !important;
+      white-space: nowrap !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      font-size: 10px !important;
+    }
+  }
+  /* ===== End mobile trust badges visibility fix ===== */
+
 </style>
   <style>
 
