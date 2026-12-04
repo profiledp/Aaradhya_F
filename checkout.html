@@ -231,7 +231,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, addDoc, setDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
     const app = initializeApp(firebaseConfig); const db = getFirestore(app);
@@ -442,7 +442,8 @@
       locationBtn.textContent = "📍 Use My Current Location";
     });
 
-    // Secure WhatsApp checkout: read-only Firestore validation; no public order or stock writes.
+    // Checkout validates live product data, then saves the customer order to Firestore.
+    // Stock is not decremented here; Admin manages order processing and stock.
     let submitInProgress = false;
     document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -478,8 +479,8 @@
           if (!item.id || !Number.isInteger(qty) || qty < 1) throw new Error("Invalid item or quantity in cart.");
         }
 
-        // Re-read product data to check price and stock. This checkout intentionally does not
-        // write orders or decrement stock, avoiding public Firestore write permissions.
+        // Re-read product data to check current price and stock before creating the order.
+        // Order creation is written to Firestore so it appears in Admin > Orders.
         const latestProductsSnap = await getDocs(collection(db, "products"));
         const latestProducts = new Map();
         latestProductsSnap.forEach(d => latestProducts.set(d.id, d.data()));
@@ -518,9 +519,8 @@
         const dateStr = new Date().toLocaleString("en-IN");
         const orderResult = { orderId, dateStr, items: liveItems, subtotal: liveSubtotal, discount: liveDiscount, total: liveTotal, coupon: liveCoupon };
 
-        // Public checkout does not write to Firestore. This avoids permission-denied
-        // errors from unauthenticated clients. The customer order is saved locally
-        // and sent to the shop through WhatsApp for confirmation.
+        // Dual order mode: save the order to Firestore first, then open WhatsApp.
+        // Admin Orders expects these field names.
         const orderDoc = {
           orderId,
           customerName: name,
@@ -537,12 +537,30 @@
           orderDate: dateStr,
           status: "Pending",
           statusHistory: { Pending: dateStr },
+          createdAt: serverTimestamp(),
           orderSource: "website"
         };
-        // Save on this device only; no public Firestore write is attempted.
-        // Admin dashboard / cross-device tracking requires a trusted backend endpoint.
-        saveOrderToLocal({ ...orderDoc, orderId, orderDate: dateStr, totalAmount: liveTotal, items: orderDoc.items });
-        showToast("Order request ready. Send it on WhatsApp to confirm.");
+        // Save the order to the same Firestore collection read by Admin > Orders.
+        // This is the essential write: if it fails, the checkout will show the actual error.
+        const savedOrderRef = await addDoc(collection(db, "orders"), orderDoc);
+
+        // Tracking is a secondary write. Do not lose a successfully saved Admin order
+        // merely because the separate public tracking document is denied by Firestore rules.
+        try {
+          await setDoc(doc(db, "orderTracking", orderId), {
+            orderId,
+            status: "Pending",
+            orderDate: dateStr,
+            statusHistory: { Pending: dateStr },
+            updatedAt: serverTimestamp()
+          });
+        } catch (trackingError) {
+          console.warn("Order saved, but public tracking record could not be created:", trackingError);
+        }
+
+        // Store full customer-facing order details locally for the My Orders page.
+        saveOrderToLocal({ ...orderDoc, firestoreDocId: savedOrderRef.id, orderId, orderDate: dateStr, totalAmount: liveTotal, items: orderDoc.items });
+        showToast("Order saved successfully. Send the request on WhatsApp.");
         document.getElementById("slipOrderId").textContent = orderResult.orderId;
         document.getElementById("slipDate").textContent = orderResult.dateStr;
         document.getElementById("slipName").textContent = name;
