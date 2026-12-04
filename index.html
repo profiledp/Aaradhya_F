@@ -325,11 +325,7 @@
       color: var(--navy);
     }
 
-    @media (max-width: 768px) {
-      .header-search-container {
-        display: none;
-      }
-    }
+    /* Mobile search remains visible; responsive header rules below place it under the brand row. */
 
     /* ============ MARKETPLACE CATEGORY BALANCE ============ */
     .home-store-grid .home-category-card{min-height:290px}
@@ -491,8 +487,9 @@
     .header-actions .header-cart-btn { flex:0 0 auto!important;width:auto!important;min-height:38px!important;padding:8px 9px!important;font-size:11px!important;gap:4px!important;border-radius:999px!important; }
     .header-actions .header-cart-label { display:inline!important; }
     .header-actions .cart-badge { width:18px!important;height:18px!important;font-size:10px!important; }
-    .header-search-container { grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important; }
-    .header-search-input { min-height:42px!important;border-radius:12px!important;font-size:13px!important; }
+    .header-search-container { display:block!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important;position:relative!important; }
+    .header-search-input { display:block!important;width:100%!important;min-height:44px!important;border-radius:12px!important;font-size:14px!important; }
+    .header-search-results { left:0!important;right:0!important;width:100%!important;max-height:65vh!important; }
     .trust-badges-bar { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:10px 12px!important; }
     .trust-badge { flex-basis:auto!important;justify-content:center!important;font-size:10px!important; }
     .hero-new { min-height:0!important;padding:34px 18px 30px!important;border-radius:0 0 20px 20px!important; }
@@ -756,8 +753,9 @@
     .header-actions .header-cart-btn{flex:0 0 auto!important;width:auto!important;min-height:40px!important;padding:8px 10px!important;font-size:11px!important;gap:5px!important;border-radius:999px!important}
     .header-actions .header-cart-label{display:inline!important}
     .header-actions .cart-badge{width:18px!important;height:18px!important;font-size:10px!important}
-    .header-search-container{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important}
-    .header-search-input{min-height:42px!important;border-radius:12px!important}
+    .header-search-container{display:block!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important;position:relative!important}
+    .header-search-input{display:block!important;width:100%!important;min-height:44px!important;border-radius:12px!important;font-size:14px!important}
+    .header-search-results{left:0!important;right:0!important;width:100%!important;max-height:65vh!important}
     .trust-badges-bar{gap:8px!important;padding:10px 9px!important}
     .trust-badge{flex-basis:calc(50% - 6px)!important;font-size:10px!important;justify-content:center!important}
   }
