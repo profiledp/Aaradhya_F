@@ -100,4 +100,22 @@ window.allProductsForSearch=allProductsForSearch;document.getElementById('aiLoad
 </script>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(location.search).get('q');if(q){const input=document.getElementById('aiInput');input.value=q;document.getElementById('aiForm').requestSubmit();}});
+
+<script>
+// In the homepage drawer, navigation back to the shop should close the drawer,
+// not load index.html inside the iframe. On the standalone AI page, normal navigation remains.
+(() => {
+  const embedded = new URLSearchParams(window.location.search).get('embed') === '1' && window.parent !== window;
+  if (!embedded) return;
+  const closeDrawer = (event) => {
+    event.preventDefault();
+    window.parent.postMessage({ type: 'AARADHYA_AI_CLOSE' }, window.location.origin);
+  };
+  document.querySelectorAll('.ai-back, .ai-logo').forEach(link => {
+    link.addEventListener('click', closeDrawer);
+    link.setAttribute('href', '#close-ai-drawer');
+    link.setAttribute('aria-label', link.classList.contains('ai-back') ? 'Back to Shop and close assistant' : 'Close assistant and return to shop');
+  });
+})();
+</script>
 </script></body></html>
