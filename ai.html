@@ -1,1052 +1,121 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-  <meta name="theme-color" content="#10243b">
-  <title>Ask Aaradhya · Smart Shopping Assistant</title>
-  <style>
-    /* ----- RESET & GLOBAL ----- */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --primary: #10243b;
-      --primary-light: #1e3a5f;
-      --gold: #c5a36b;
-      --gold-soft: #e6d9c4;
-      --bg: #f3f6fa;
-      --surface: #ffffff;
-      --border: #dce3eb;
-      --text: #263445;
-      --text-soft: #64748b;
-      --radius-card: 24px;
-      --radius-sm: 16px;
-      --shadow-sm: 0 8px 24px rgba(16, 36, 59, 0.06);
-      --shadow-md: 0 18px 48px rgba(16, 36, 59, 0.10);
-      --transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      --font: 'Inter', 'Segoe UI', Arial, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    /* ----- EMBED MODE (iframe) ----- */
-    body.embed-mode {
-      background: var(--surface);
-    }
-
-    body.embed-mode .ai-wrap {
-      max-width: none;
-      min-height: 100%;
-      height: 100%;
-      padding: 0;
-    }
-
-    body.embed-mode .ai-top {
-      display: none;
-    }
-
-    body.embed-mode .ai-shell {
-      height: 100%;
-      min-height: 0;
-      max-height: none;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    @media (max-width: 600px) {
-      body.embed-mode .ai-wrap {
-        padding: 0;
-      }
-      body.embed-mode .ai-shell {
-        height: 100%;
-        min-height: 0;
-        border-radius: 0;
-      }
-    }
-
-    /* ----- LAYOUT ----- */
-    .ai-wrap {
-      max-width: 960px;
-      margin: 0 auto;
-      min-height: 100vh;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* ----- TOP BAR ----- */
-    .ai-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding: 0 4px;
-      animation: fadeSlideDown 0.6s var(--transition) both;
-    }
-
-    .ai-logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .ai-mark {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(145deg, var(--primary), #1a3355);
-      color: var(--gold);
-      display: grid;
-      place-items: center;
-      font: bold 22px Georgia, serif;
-      box-shadow: 0 6px 16px rgba(16, 36, 59, 0.20);
-      transition: transform var(--transition), box-shadow var(--transition);
-    }
-
-    .ai-logo:hover .ai-mark {
-      transform: scale(1.04);
-      box-shadow: 0 10px 22px rgba(16, 36, 59, 0.28);
-    }
-
-    .ai-logo span:last-child {
-      line-height: 1.2;
-    }
-
-    .ai-logo small {
-      display: block;
-      font-size: 9px;
-      letter-spacing: 2.4px;
-      color: #9b8b6b;
-      margin-top: 3px;
-      font-weight: 600;
-    }
-
-    .ai-back {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 13px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      border-radius: 26px;
-      padding: 10px 18px;
-      transition: all var(--transition);
-      box-shadow: var(--shadow-sm);
-      white-space: nowrap;
-    }
-
-    .ai-back:hover {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      transform: translateY(-1px);
-      box-shadow: 0 12px 28px rgba(16, 36, 59, 0.18);
-    }
-
-    .ai-back:active {
-      transform: translateY(0);
-    }
-
-    /* ----- CHAT SHELL ----- */
-    .ai-shell {
-      height: min(820px, calc(100vh - 100px));
-      min-height: 540px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-card);
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      animation: fadeSlideUp 0.7s var(--transition) both;
-      transition: box-shadow var(--transition);
-    }
-
-    .ai-shell:hover {
-      box-shadow: 0 22px 56px rgba(16, 36, 59, 0.14);
-    }
-
-    /* ----- HEADER ----- */
-    .ai-head {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      color: #fff;
-      padding: 20px 22px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .ai-head::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 80% 20%, rgba(197, 163, 107, 0.15) 0%, transparent 60%);
-      pointer-events: none;
-    }
-
-    .ai-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
-      background: linear-gradient(145deg, var(--gold), #b8935a);
-      color: var(--primary);
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 18px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      flex-shrink: 0;
-      animation: pulseGlow 3s ease-in-out infinite;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 4px 12px rgba(197, 163, 107, 0.3); }
-      50% { box-shadow: 0 4px 22px rgba(197, 163, 107, 0.6); }
-    }
-
-    .ai-head strong {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .ai-head small {
-      display: block;
-      color: #d4dce5;
-      font-size: 12px;
-      margin-top: 3px;
-      font-weight: 400;
-    }
-
-    .ai-status {
-      margin-left: auto;
-      font-size: 11px;
-      color: #a9f2ce;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      flex-shrink: 0;
-    }
-
-    .ai-status::before {
-      content: '';
-      width: 7px;
-      height: 7px;
-      background: #4ade80;
-      border-radius: 50%;
-      box-shadow: 0 0 8px #4ade80;
-      animation: blinkDot 2s infinite;
-    }
-
-    @keyframes blinkDot {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-
-    /* ----- MESSAGES ----- */
-    .ai-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 22px 20px;
-      background: #f7f9fb;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      scroll-behavior: smooth;
-    }
-
-    .ai-messages::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .ai-messages::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .ai-messages::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 10px;
-    }
-
-    .ai-msg {
-      max-width: 90%;
-      padding: 13px 17px;
-      border-radius: 18px;
-      font-size: 14px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      animation: messagePop 0.35s var(--transition) both;
-      position: relative;
-    }
-
-    @keyframes messagePop {
-      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .ai-msg.bot {
-      align-self: flex-start;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid #e5eaf0;
-      border-bottom-left-radius: 5px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .ai-msg.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, var(--primary), #1a3355);
-      color: #fff;
-      border-bottom-right-radius: 5px;
-      box-shadow: 0 6px 16px rgba(16, 36, 59, 0.15);
-    }
-
-    /* ----- PRODUCT CARDS ----- */
-    .ai-product-list {
-      display: grid;
-      gap: 10px;
-      margin-top: 12px;
-      width: 100%;
-    }
-
-    .ai-product-card {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 10px 12px;
-      color: var(--text);
-      text-decoration: none;
-      max-width: 100%;
-      transition: all 0.25s ease;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-    }
-
-    .ai-product-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--gold);
-      box-shadow: 0 8px 20px rgba(16, 36, 59, 0.08);
-    }
-
-    .ai-product-card img {
-      width: 62px;
-      height: 66px;
-      object-fit: cover;
-      border-radius: 10px;
-      background: #f1f5f9;
-      flex-shrink: 0;
-    }
-
-    .ai-product-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .ai-product-info strong {
-      display: block;
-      font-size: 13px;
-      line-height: 1.4;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .ai-product-info small {
-      display: block;
-      color: var(--text-soft);
-      font-size: 11px;
-      margin-top: 3px;
-      font-weight: 500;
-    }
-
-    .ai-product-price {
-      font-weight: 800;
-      color: var(--primary);
-      font-size: 13px;
-      white-space: nowrap;
-      background: #f0f5ff;
-      padding: 4px 10px;
-      border-radius: 20px;
-      flex-shrink: 0;
-    }
-
-    /* ----- ACTION LINKS ----- */
-    .ai-action-link {
-      display: inline-block;
-      margin: 10px 8px 0 0;
-      padding: 9px 16px;
-      background: var(--primary);
-      color: #fff !important;
-      border-radius: 22px;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 700;
-      transition: all 0.25s ease;
-      border: none;
-      box-shadow: 0 4px 12px rgba(16, 36, 59, 0.15);
-    }
-
-    .ai-action-link:hover {
-      background: var(--primary-light);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(16, 36, 59, 0.22);
-    }
-
-    /* ----- LOADING ----- */
-    .ai-loading {
-      font-size: 12px;
-      color: var(--text-soft);
-      padding: 0 20px 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 500;
-    }
-
-    .ai-loading::before {
-      content: '';
-      width: 12px;
-      height: 12px;
-      border: 2px solid #e2e8f0;
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* ----- SUGGESTIONS ----- */
-    .ai-suggestions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 12px 18px;
-      background: var(--surface);
-      border-top: 1px solid #edf0f4;
-    }
-
-    .ai-suggestion {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 9px 15px;
-      font-size: 12px;
-      color: var(--primary);
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.25s ease;
-      font-family: var(--font);
-      white-space: nowrap;
-    }
-
-    .ai-suggestion:hover {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(16, 36, 59, 0.12);
-    }
-
-    .ai-suggestion:active {
-      transform: translateY(0);
-    }
-
-    /* ----- FORM ----- */
-    .ai-form {
-      display: flex;
-      gap: 10px;
-      padding: 14px 18px;
-      border-top: 1px solid #e5eaf0;
-      background: var(--surface);
-    }
-
-    .ai-input {
-      flex: 1;
-      min-width: 0;
-      border: 1.5px solid #d5dce5;
-      border-radius: 28px;
-      padding: 13px 18px;
-      font-size: 14px;
-      outline: none;
-      font-family: var(--font);
-      transition: all 0.25s ease;
-      background: #fafcff;
-    }
-
-    .ai-input:focus {
-      border-color: var(--primary);
-      background: #fff;
-      box-shadow: 0 0 0 4px rgba(16, 36, 59, 0.06);
-    }
-
-    .ai-input::placeholder {
-      color: #94a3b8;
-      font-weight: 400;
-    }
-
-    .ai-send {
-      border: 0;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: #fff;
-      border-radius: 50%;
-      width: 48px;
-      height: 48px;
-      cursor: pointer;
-      font-size: 20px;
-      transition: all 0.25s ease;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(16, 36, 59, 0.20);
-    }
-
-    .ai-send:hover:not(:disabled) {
-      transform: scale(1.06);
-      box-shadow: 0 8px 22px rgba(16, 36, 59, 0.30);
-    }
-
-    .ai-send:active:not(:disabled) {
-      transform: scale(0.96);
-    }
-
-    .ai-send:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    /* ----- FOOTNOTE ----- */
-    .ai-footnote {
-      text-align: center;
-      font-size: 11px;
-      color: #8893a0;
-      padding: 0 16px 14px;
-      background: var(--surface);
-      font-weight: 400;
-    }
-
-    /* ----- ANIMATIONS ----- */
-    @keyframes fadeSlideDown {
-      from { opacity: 0; transform: translateY(-12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ----- RESPONSIVE ----- */
-    @media (max-width: 600px) {
-      .ai-wrap {
-        padding: 10px;
-      }
-
-      .ai-shell {
-        height: calc(100vh - 78px);
-        min-height: 500px;
-        border-radius: 18px;
-      }
-
-      .ai-head {
-        padding: 14px 16px;
-        gap: 10px;
-      }
-
-      .ai-avatar {
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
-        font-size: 16px;
-      }
-
-      .ai-head strong {
-        font-size: 14px;
-      }
-
-      .ai-head small {
-        font-size: 10px;
-      }
-
-      .ai-messages {
-        padding: 14px;
-        gap: 10px;
-      }
-
-      .ai-msg {
-        font-size: 13px;
-        padding: 11px 14px;
-        max-width: 92%;
-      }
-
-      .ai-suggestions {
-        gap: 6px;
-        padding: 10px 12px;
-      }
-
-      .ai-suggestion {
-        font-size: 11px;
-        padding: 7px 12px;
-      }
-
-      .ai-form {
-        padding: 10px 12px;
-        gap: 8px;
-      }
-
-      .ai-input {
-        padding: 11px 14px;
-        font-size: 13px;
-      }
-
-      .ai-send {
-        width: 44px;
-        height: 44px;
-        font-size: 18px;
-      }
-
-      .ai-logo .ai-mark {
-        width: 40px;
-        height: 40px;
-        font-size: 18px;
-      }
-
-      .ai-back {
-        font-size: 12px;
-        padding: 8px 14px;
-      }
-
-      .ai-product-card img {
-        width: 52px;
-        height: 56px;
-      }
-
-      .ai-product-info strong {
-        font-size: 12px;
-      }
-
-      .ai-product-price {
-        font-size: 12px;
-        padding: 3px 8px;
-      }
-
-      .ai-footnote {
-        font-size: 10px;
-        padding: 0 10px 10px;
-      }
-    }
-
-    @media (max-width: 380px) {
-      .ai-shell {
-        min-height: 440px;
-      }
-      .ai-head small {
-        display: none;
-      }
-    }
-  </style>
-  <script>
-    // Embed mode detection
-    if (new URLSearchParams(location.search).get('embed') === '1') {
-      document.documentElement.classList.add('embed-mode');
-      document.addEventListener('DOMContentLoaded', () => document.body.classList.add('embed-mode'));
-    }
-  </script>
-</head>
-<body>
-
-<main class="ai-wrap">
-  <!-- Top navigation -->
-  <nav class="ai-top">
-    <a class="ai-logo" href="index.html">
-      <span class="ai-mark">AM</span>
-      <span>AARADHYA MART<small>YOUR EVERYDAY STORE</small></span>
-    </a>
-    <a class="ai-back" href="index.html">← Back to Shop</a>
-  </nav>
-
-  <!-- Chat interface -->
-  <section class="ai-shell" aria-label="Aaradhya Smart Shopping Assistant">
-    <header class="ai-head">
-      <div class="ai-avatar">AM</div>
-      <div>
-        <strong>Aaradhya Shopping Assistant</strong>
-        <small>Free Smart Shopping Help · Hindi / Hinglish / English</small>
-      </div>
-      <span class="ai-status">● Online</span>
-    </header>
-
-    <div class="ai-messages" id="aiMessages">
-      <div class="ai-msg bot">Namaste! 🙏 Main Aaradhya Mart ka free shopping assistant hoon. Aap products, price, categories, order ya delivery ke baare mein pooch sakte hain.</div>
-    </div>
-
-    <div class="ai-loading" id="aiLoading">Product catalog load ho raha hai…</div>
-
-    <div class="ai-suggestions" id="aiSuggestions">
-      <button class="ai-suggestion" type="button">Product search</button>
-      <button class="ai-suggestion" type="button">Sabse sasta product?</button>
-      <button class="ai-suggestion" type="button">₹500 ke andar</button>
-      <button class="ai-suggestion" type="button">Where is my order?</button>
-      <button class="ai-suggestion" type="button">Return / Exchange</button>
-      <button class="ai-suggestion" type="button">Payment options</button>
-      <button class="ai-suggestion" type="button">Delivery time</button>
-    </div>
-
-    <form class="ai-form" id="aiForm">
-      <input class="ai-input" id="aiInput" maxlength="300" placeholder="Apna sawaal likhein…" autocomplete="off" aria-label="Message Aaradhya Assistant">
-      <button class="ai-send" id="aiSend" type="submit" aria-label="Send">➤</button>
-    </form>
-
-    <div class="ai-footnote">Product availability and prices may change. Confirm with the store before ordering.</div>
-  </section>
-</main>
-
-<!-- Firebase catalog loader (module) -->
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10243b"><title>Ask Aaradhya | Aaradhya Mart</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#263445;font-family:Arial,sans-serif}.ai-wrap{max-width:900px;margin:0 auto;min-height:100vh;padding:18px}.ai-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.ai-logo{display:flex;align-items:center;gap:10px;color:#10243b;text-decoration:none;font-weight:900}.ai-mark{width:42px;height:42px;border-radius:12px;background:#10243b;color:#c5a36b;display:grid;place-items:center;font: bold 20px Georgia}.ai-back{color:#10243b;text-decoration:none;font-weight:700;border:1px solid #d8e0e9;background:#fff;border-radius:22px;padding:10px 14px}.ai-shell{height:min(820px,calc(100vh - 100px));min-height:520px;background:#fff;border:1px solid #dce3eb;border-radius:20px;box-shadow:0 16px 45px rgba(16,36,59,.10);display:flex;flex-direction:column;overflow:hidden}.ai-head{background:linear-gradient(135deg,#10243b,#1e3a5f);color:#fff;padding:18px;display:flex;align-items:center;gap:12px}.ai-avatar{width:44px;height:44px;border-radius:13px;background:#c5a36b;color:#10243b;display:grid;place-items:center;font-weight:900}.ai-head strong{font-size:16px}.ai-head small{display:block;color:#d4dce5;font-size:12px;margin-top:4px}.ai-status{margin-left:auto;font-size:11px;color:#a9f2ce}.ai-messages{flex:1;overflow-y:auto;padding:18px;background:#f7f9fb;display:flex;flex-direction:column;gap:12px}.ai-msg{max-width:90%;padding:12px 14px;border-radius:15px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.ai-msg.bot{align-self:flex-start;background:#fff;color:#263445;border:1px solid #e5eaf0;border-bottom-left-radius:4px}.ai-msg.user{align-self:flex-end;background:#10243b;color:#fff;border-bottom-right-radius:4px}.ai-suggestions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#fff;border-top:1px solid #edf0f4}.ai-suggestion{background:#f8fafc;border:1px solid #dce3eb;border-radius:20px;padding:8px 12px;font-size:12px;color:#10243b;cursor:pointer}.ai-form{display:flex;gap:10px;padding:14px 16px;border-top:1px solid #e5eaf0;background:#fff}.ai-input{flex:1;min-width:0;border:1px solid #d5dce5;border-radius:26px;padding:13px 16px;font-size:14px;outline:none}.ai-input:focus{border-color:#10243b}.ai-send{border:0;background:#10243b;color:#fff;border-radius:50%;width:46px;height:46px;cursor:pointer;font-size:19px}.ai-send:disabled{opacity:.55;cursor:not-allowed}.ai-footnote{text-align:center;font-size:11px;color:#8893a0;padding:0 12px 12px;background:#fff}.ai-product-list{display:grid;gap:8px;margin-top:10px;width:100%}.ai-product-card{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px;color:#263445;text-decoration:none;max-width:100%}.ai-product-card img{width:62px;height:66px;object-fit:cover;border-radius:8px;background:#f1f5f9}.ai-product-info{min-width:0;flex:1}.ai-product-info strong{display:block;font-size:13px;line-height:1.35}.ai-product-info small{display:block;color:#64748b;font-size:11px;margin-top:3px}.ai-product-price{font-weight:800;color:#10243b;font-size:13px;white-space:nowrap}.ai-action-link{display:inline-block;margin:8px 7px 0 0;padding:9px 13px;background:#10243b;color:#fff!important;border-radius:18px;text-decoration:none;font-size:12px;font-weight:700}.ai-loading{font-size:12px;color:#64748b;padding:0 18px 8px}@media(max-width:600px){.ai-wrap{padding:10px}.ai-shell{height:calc(100vh - 78px);min-height:480px;border-radius:15px}.ai-head{padding:14px}.ai-messages{padding:12px}.ai-msg{font-size:13px}.ai-suggestions{gap:6px;padding:9px}.ai-suggestion{font-size:11px;padding:7px 9px}.ai-form{padding:10px}.ai-input{font-size:13px}}
+body.embed-mode{background:#fff}.embed-mode .ai-wrap{max-width:none;min-height:100%;height:100%;padding:0}.embed-mode .ai-top{display:none}.embed-mode .ai-shell{height:100%;min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none}
+@media(max-width:600px){.embed-mode .ai-wrap{padding:0}.embed-mode .ai-shell{height:100%;min-height:0;border-radius:0}}
+</style><script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embed-mode');</script></head><body><script>if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed-mode');</script><main class="ai-wrap"><nav class="ai-top"><a class="ai-logo" href="index.html"><span class="ai-mark">AM</span><span>AARADHYA MART<small style="display:block;font-size:9px;letter-spacing:2px;color:#9b8b6b;margin-top:3px">YOUR EVERYDAY STORE</small></span></a><a class="ai-back" href="index.html">← Back to Shop</a></nav>
+<section class="ai-shell" aria-label="Aaradhya Smart Shopping Assistant"><header class="ai-head"><div class="ai-avatar">AM</div><div><strong>Aaradhya Shopping Assistant</strong><small>Free Smart Shopping Help · Hindi / Hinglish / English</small></div><span class="ai-status">● Online</span></header><div class="ai-messages" id="aiMessages"><div class="ai-msg bot">Namaste! 🙏 Main Aaradhya Mart ka free shopping assistant hoon. Aap products, price, categories, order ya delivery ke baare mein pooch sakte hain.</div></div><div class="ai-loading" id="aiLoading">Product catalog load ho raha hai…</div><div class="ai-suggestions" id="aiSuggestions"><button class="ai-suggestion" type="button">Product search</button><button class="ai-suggestion" type="button">Sabse sasta product?</button><button class="ai-suggestion" type="button">₹500 ke andar</button><button class="ai-suggestion" type="button">Where is my order?</button><button class="ai-suggestion" type="button">Return / Exchange</button><button class="ai-suggestion" type="button">Payment options</button><button class="ai-suggestion" type="button">Delivery time</button></div><form class="ai-form" id="aiForm"><input class="ai-input" id="aiInput" maxlength="300" placeholder="Apna sawaal likhein…" autocomplete="off" aria-label="Message Aaradhya Assistant"><button class="ai-send" id="aiSend" type="submit" aria-label="Send">➤</button></form><div class="ai-footnote">Product availability and prices may change. Confirm with the store before ordering.</div></section></main>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAffhI69-bpiezGsdI5E1lUVcNj9nobG8Y",
-    authDomain: "aaradhya-mart.firebaseapp.com",
-    projectId: "aaradhya-mart",
-    storageBucket: "aaradhya-mart.firebasestorage.app",
-    messagingSenderId: "146782544824",
-    appId: "1:146782544824:web:d605e1971d3480fab1654d"
-  };
-
-  let allProductsForSearch = [];
-
-  try {
-    const db = getFirestore(initializeApp(firebaseConfig));
-    const snap = await getDocs(collection(db, "products"));
-    snap.forEach(d => allProductsForSearch.push({ id: d.id, ...d.data() }));
-  } catch (err) {
-    console.warn('Catalog load failed:', err);
-  }
-
-  window.allProductsForSearch = allProductsForSearch;
-  const loadingEl = document.getElementById('aiLoading');
-  if (loadingEl) {
-    loadingEl.textContent = allProductsForSearch.length
-      ? `${allProductsForSearch.length} products ready to search.`
-      : 'Catalog unavailable right now. Order and support help is still available.';
-  }
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAffhI69-bpiezGsdI5E1lUVcNj9nobG8Y",authDomain:"aaradhya-mart.firebaseapp.com",projectId:"aaradhya-mart",storageBucket:"aaradhya-mart.firebasestorage.app",messagingSenderId:"146782544824",appId:"1:146782544824:web:d605e1971d3480fab1654d"};
+let allProductsForSearch=[];
+try{const db=getFirestore(initializeApp(firebaseConfig));const snap=await getDocs(collection(db,"products"));snap.forEach(d=>allProductsForSearch.push({id:d.id,...d.data()}));}catch(err){console.warn('Catalog load failed:',err)}
+window.allProductsForSearch=allProductsForSearch;document.getElementById('aiLoading').textContent=allProductsForSearch.length?`${allProductsForSearch.length} products ready to search.`:'Catalog unavailable right now. Order and support help is still available.';
 </script>
-
-<!-- Main chat logic -->
 <script>
+
   (() => {
-    const form = document.getElementById('aiForm');
-    const input = document.getElementById('aiInput');
-    const messages = document.getElementById('aiMessages');
-    const send = document.getElementById('aiSend');
-    const SHOP_PHONE = '918931911428';
-    const ORDER_PAGE = 'my-orders.html';
-
-    /* ---------- HELPERS ---------- */
-    function addMessage(text, role) {
-      const el = document.createElement('div');
-      el.className = 'ai-msg ' + role;
-      el.textContent = text;
-      messages.appendChild(el);
-      messages.scrollTop = messages.scrollHeight;
-      return el;
-    }
-
-    function addLink(parent, href, label) {
-      const a = document.createElement('a');
-      a.href = href;
-      a.textContent = label;
-      a.className = 'ai-action-link';
-      parent.appendChild(a);
-      return a;
-    }
-
-    function catalog() {
-      return Array.isArray(window.allProductsForSearch) ? window.allProductsForSearch : [];
-    }
-
-    function priceOf(p) {
-      const v = Number(String(p.price ?? p.sellingPrice ?? p.selling_price ?? '').replace(/[^0-9.]/g, ''));
-      return Number.isFinite(v) && v > 0 ? v : Infinity;
-    }
-
-    function productText(p) {
-      return [p.name, p.category, p.store, p.description, p.brand, p.tags]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-    }
-
-    function showProducts(list, title) {
-      if (!list.length) {
-        addMessage('Is search mein abhi website catalog par product nahi mila. Aap product ka doosra naam ya category try karein.', 'bot');
-        return;
-      }
-      const wrap = document.createElement('div');
-      wrap.className = 'ai-msg bot';
-      wrap.style.maxWidth = '96%';
-
-      const heading = document.createElement('strong');
-      heading.textContent = title + ' (' + list.length + ')';
-      wrap.appendChild(heading);
-
-      const grid = document.createElement('div');
-      grid.className = 'ai-product-list';
-
-      list.slice(0, 8).forEach(p => {
-        const card = document.createElement('a');
-        card.className = 'ai-product-card';
-
-        const store = String(p.store || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
-        card.href = store ? store + '.html' : '#shops';
-
-        const img = document.createElement('img');
-        const raw = String(p.image || p.imageUrl || '').split(',')[0].trim();
-        img.src = raw || 'https://placehold.co/120x120?text=Product';
-        img.alt = String(p.name || 'Product');
-        img.onerror = () => { img.src = 'https://placehold.co/120x120?text=Product'; };
-
-        const info = document.createElement('div');
-        info.className = 'ai-product-info';
-        const name = document.createElement('strong');
-        name.textContent = String(p.name || 'Product');
-        const meta = document.createElement('small');
-        meta.textContent = [p.category, p.store].filter(Boolean).join(' · ') || 'Aaradhya Mart';
-        info.append(name, meta);
-
-        const price = document.createElement('span');
-        price.className = 'ai-product-price';
-        price.textContent = priceOf(p) === Infinity ? 'Price N/A' : '₹' + priceOf(p);
-
-        card.append(img, info, price);
-        grid.appendChild(card);
+    const form=document.getElementById('aiForm'), input=document.getElementById('aiInput'), messages=document.getElementById('aiMessages'), send=document.getElementById('aiSend');
+    const SHOP_PHONE='918931911428';
+    const ORDER_PAGE='my-orders.html';
+    function addMessage(text,role){const el=document.createElement('div');el.className='ai-msg '+role;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el}
+    function addLink(parent,href,label){const a=document.createElement('a');a.href=href;a.textContent=label;a.className='ai-action-link';parent.appendChild(a);return a}
+    function catalog(){return Array.isArray(window.allProductsForSearch)?window.allProductsForSearch:[]}
+    function priceOf(p){const v=Number(String(p.price??p.sellingPrice??p.selling_price??'').replace(/[^0-9.]/g,''));return Number.isFinite(v)&&v>0?v:Infinity}
+    function productText(p){return [p.name,p.category,p.store,p.description,p.brand,p.tags].filter(Boolean).join(' ').toLowerCase()}
+    function showProducts(list,title){
+      if(!list.length){addMessage('Is search mein abhi website catalog par product nahi mila. Aap product ka doosra naam ya category try karein.','bot');return}
+      const wrap=document.createElement('div');wrap.className='ai-msg bot';wrap.style.maxWidth='96%';
+      const heading=document.createElement('strong');heading.textContent=title+' ('+list.length+')';wrap.appendChild(heading);
+      const grid=document.createElement('div');grid.className='ai-product-list';
+      list.slice(0,8).forEach(p=>{
+        const card=document.createElement('a');card.className='ai-product-card';
+        const store=String(p.store||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+        card.href=store?store+'.html':'#shops';
+        const img=document.createElement('img');const raw=String(p.image||p.imageUrl||'').split(',')[0].trim();img.src=raw||'https://placehold.co/120x120?text=Product';img.alt=String(p.name||'Product');img.onerror=()=>{img.src='https://placehold.co/120x120?text=Product'};
+        const info=document.createElement('div');info.className='ai-product-info';const name=document.createElement('strong');name.textContent=String(p.name||'Product');const meta=document.createElement('small');meta.textContent=[p.category,p.store].filter(Boolean).join(' · ')||'Aaradhya Mart';info.append(name,meta);
+        const price=document.createElement('span');price.className='ai-product-price';price.textContent=priceOf(p)===Infinity?'Price N/A':'₹'+priceOf(p);
+        card.append(img,info,price);grid.appendChild(card);
       });
-
-      wrap.appendChild(grid);
-      messages.appendChild(wrap);
-      messages.scrollTop = messages.scrollHeight;
+      wrap.appendChild(grid);messages.appendChild(wrap);messages.scrollTop=messages.scrollHeight;
     }
-
-    /* ---------- SUPPORT ANSWERS ---------- */
-    function supportAnswer(q) {
-      if (/where is my order|track.*order|order.*track|mera order|mera parcel|order status|order kahan|my order|order kaha|delivery status/.test(q)) {
-        const box = addMessage('Aap apne order ka status “My Orders” page par check kar sakte hain. Wahan apne order details / registered mobile number ke saath tracking option dekhein. Agar status nahi dikhe, WhatsApp par order ID bhejkar support lein.', 'bot');
-        addLink(box, ORDER_PAGE, '📦 Open My Orders');
-        addLink(box, 'https://wa.me/' + SHOP_PHONE + '?text=' + encodeURIComponent('Namaste, mujhe apne order ka status check karna hai. Order ID: '), 'WhatsApp Support');
-        return true;
+    function supportAnswer(q){
+      if(/where is my order|track.*order|order.*track|mera order|mera parcel|order status|order kahan|my order|order kaha|delivery status/.test(q)){
+        const box=addMessage('Aap apne order ka status “My Orders” page par check kar sakte hain. Wahan apne order details / registered mobile number ke saath tracking option dekhein. Agar status nahi dikhe, WhatsApp par order ID bhejkar support lein.','bot');
+        addLink(box,ORDER_PAGE,'📦 Open My Orders');addLink(box,'https://wa.me/'+SHOP_PHONE+'?text='+encodeURIComponent('Namaste, mujhe apne order ka status check karna hai. Order ID: '),'WhatsApp Support');return true;
       }
-      if (/cancel.*order|order.*cancel|cancel kar|order radd/.test(q)) {
-        const box = addMessage('Order cancel karne ke liye jaldi se WhatsApp support par order ID aur registered mobile number bhejein. Cancellation tabhi confirm maana jayega jab store se confirmation mil jaaye.', 'bot');
-        addLink(box, 'https://wa.me/' + SHOP_PHONE + '?text=' + encodeURIComponent('Namaste, mujhe apna order cancel karwana hai. Order ID: '), 'Request order cancellation');
-        return true;
+      if(/cancel.*order|order.*cancel|cancel kar|order radd/.test(q)){
+        const box=addMessage('Order cancel karne ke liye jaldi se WhatsApp support par order ID aur registered mobile number bhejein. Cancellation tabhi confirm maana jayega jab store se confirmation mil jaaye.','bot');addLink(box,'https://wa.me/'+SHOP_PHONE+'?text='+encodeURIComponent('Namaste, mujhe apna order cancel karwana hai. Order ID: '),'Request order cancellation');return true;
       }
-      if (/return|exchange|replace|wapas|badalna|size.*change|wrong.*product|damaged/.test(q)) {
-        const box = addMessage('Return / Exchange ke liye product receive karne ke baad order ID, product photo aur issue WhatsApp par share karein. Return/exchange approval store policy aur product condition ke hisaab se confirm hoga.', 'bot');
-        addLink(box, 'https://wa.me/' + SHOP_PHONE + '?text=' + encodeURIComponent('Namaste, mujhe return/exchange support chahiye. Order ID: '), 'Return / Exchange Support');
-        return true;
+      if(/return|exchange|replace|wapas|badalna|size.*change|wrong.*product|damaged/.test(q)){
+        const box=addMessage('Return / Exchange ke liye product receive karne ke baad order ID, product photo aur issue WhatsApp par share karein. Return/exchange approval store policy aur product condition ke hisaab se confirm hoga.','bot');addLink(box,'https://wa.me/'+SHOP_PHONE+'?text='+encodeURIComponent('Namaste, mujhe return/exchange support chahiye. Order ID: '),'Return / Exchange Support');return true;
       }
-      if (/payment|pay|upi|cash|cod|cash on delivery|online payment|refund/.test(q)) {
-        addMessage('Payment options order ke waqt available options par depend karte hain. Cash on Delivery ya online payment ki availability checkout / store se confirm karein. Refund ke liye order ID ke saath WhatsApp support se contact karein.', 'bot');
-        return true;
+      if(/payment|pay|upi|cash|cod|cash on delivery|online payment|refund/.test(q)){
+        addMessage('Payment options order ke waqt available options par depend karte hain. Cash on Delivery ya online payment ki availability checkout / store se confirm karein. Refund ke liye order ID ke saath WhatsApp support se contact karein.','bot');return true;
       }
-      if (/delivery|deliver|kitne din|kab tak|delivery time|shipping|pincode/.test(q)) {
-        addMessage('Website par local delivery ka estimated time 1–2 hours aur 5 km radius ke liye mention hai. Doosre locations, pincode aur product availability ke liye store se confirm karein.', 'bot');
-        return true;
+      if(/delivery|deliver|kitne din|kab tak|delivery time|shipping|pincode/.test(q)){
+        addMessage('Website par local delivery ka estimated time 1–2 hours aur 5 km radius ke liye mention hai. Doosre locations, pincode aur product availability ke liye store se confirm karein.','bot');return true;
       }
-      if (/contact|phone|number|address|location|shop kahan/.test(q)) {
-        addMessage('Aaradhya Mart\nBongariya Bazar, Azamgarh\nWhatsApp / Contact: +91 89319 11428', 'bot');
-        return true;
+      if(/contact|phone|number|address|location|shop kahan/.test(q)){
+        addMessage('Aaradhya Mart\nBongariya Bazar, Azamgarh\nWhatsApp / Contact: +91 89319 11428','bot');return true;
       }
-      if (/order kaise|how to order|place.*order|buy.*product|purchase|checkout/.test(q)) {
-        const box = addMessage('Order karne ke liye product browse karein, product details dekhein aur website ke order process ko follow karein. Agar help chahiye to WhatsApp par product ka naam bhejein.', 'bot');
-        addLink(box, 'https://wa.me/' + SHOP_PHONE + '?text=' + encodeURIComponent('Namaste, mujhe Aaradhya Mart se order karna hai.'), 'Order on WhatsApp');
-        return true;
+      if(/order kaise|how to order|place.*order|buy.*product|purchase|checkout/.test(q)){
+        const box=addMessage('Order karne ke liye product browse karein, product details dekhein aur website ke order process ko follow karein. Agar help chahiye to WhatsApp par product ka naam bhejein.','bot');addLink(box,'https://wa.me/'+SHOP_PHONE+'?text='+encodeURIComponent('Namaste, mujhe Aaradhya Mart se order karna hai.'),'Order on WhatsApp');return true;
       }
-      if (/size|measurement|fit|sizing/.test(q)) {
-        addMessage('Size ke liye product listing mein available size options check karein. Agar size chart ya fitting confirm karni ho to product ka naam WhatsApp par bhejein.', 'bot');
-        return true;
-      }
-      if (/offer|discount|sale|coupon/.test(q)) {
-        addMessage('Current offers website ke Deals section, banners aur product listing par check karein. Coupon ya discount ki validity checkout se pehle store se confirm karein.', 'bot');
-        return true;
-      }
+      if(/size|measurement|fit|sizing/.test(q)){addMessage('Size ke liye product listing mein available size options check karein. Agar size chart ya fitting confirm karni ho to product ka naam WhatsApp par bhejein.','bot');return true}
+      if(/offer|discount|sale|coupon/.test(q)){addMessage('Current offers website ke Deals section, banners aur product listing par check karein. Coupon ya discount ki validity checkout se pehle store se confirm karein.','bot');return true}
       return false;
     }
-
-    function googleSearch(q) {
-      const url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
-      const box = addMessage('Aapke sawaal ke liye Google Web Search khol sakte hain: ' + q, 'bot');
-      addLink(box, url, '🌐 Search the Web');
-    }
-
-    /* ---------- MAIN ANSWER ENGINE ---------- */
-    function answer(text) {
-      const q = text.toLowerCase().trim();
-      const items = catalog();
-
-      // Support flows first
-      if (supportAnswer(q)) return;
-
-      // Web search intent
-      if (/web search|latest fashion|fashion trend|trending|trend|2026.*fashion|fashion.*2026/.test(q)) {
-        googleSearch(text + ' clothing fashion India 2026');
-        return;
+    function googleSearch(q){const url='https://www.google.com/search?q='+encodeURIComponent(q);const box=addMessage('Aapke sawaal ke liye Google Web Search khol sakte hain: '+q,'bot');addLink(box,url,'🌐 Search the Web');}
+    function answer(text){
+      const q=text.toLowerCase().trim(),items=catalog();
+      if(supportAnswer(q))return;
+      if(/web search|latest fashion|fashion trend|trending|trend|2026.*fashion|fashion.*2026/.test(q)){googleSearch(text+' clothing fashion India 2026');return}
+      if(/sabse sasta|sasta product|cheapest|lowest price|cheap product|kam price|low price/.test(q)){const prices=items.filter(p=>priceOf(p)!==Infinity).sort((a,b)=>priceOf(a)-priceOf(b));showProducts(prices.slice(0,8),'Catalog ke sabse saste products');return}
+      const budgetMatch=q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|(?:under|below|ke andar|within)\s*(\d{2,6})/i);const budget=budgetMatch?Number(budgetMatch[1]||budgetMatch[2]):null;
+      const categoryWords=[['winter',/winter|hoodie|jacket|sweater|sweatshirt|windcheater/],['men',/men|mens|male|ladk|boy|boys/],['women',/women|womens|female|ladki|girl|girls|saree/],['kids',/kids|child|children|baby/],['sports',/sports|track|gym|activewear/],['footwear',/footwear|shoes|shoe|sandal|slipper/],['accessories',/accessor|belt|wallet|cap|bag|watch/]];
+      const cat=categoryWords.find(x=>x[1].test(q));
+      if(budget!==null||/500 ke andar|under 500|below 500|budget|affordable|kam budget/.test(q)){
+        const limit=budget??500;let found=items.filter(p=>priceOf(p)<=limit);
+        if(cat)found=found.filter(p=>cat[1].test(productText(p)));
+        showProducts(found.sort((a,b)=>priceOf(a)-priceOf(b)),(cat?cat[0]+' ':'')+'₹'+limit+' ke andar products');return;
       }
-
-      // Cheapest products
-      if (/sabse sasta|sasta product|cheapest|lowest price|cheap product|kam price|low price/.test(q)) {
-        const prices = items.filter(p => priceOf(p) !== Infinity).sort((a, b) => priceOf(a) - priceOf(b));
-        showProducts(prices.slice(0, 8), 'Catalog ke sabse saste products');
-        return;
+      if(cat){showProducts(items.filter(p=>cat[1].test(productText(p))),(cat[0]+' collection ke products'));return}
+      if(/product search|search product|find product|dhundo|dikh|dikhao|chahiye|looking for|search/.test(q)){
+        const terms=q.replace(/product|search|find|dhundo|dikh|dikhao|chahiye|please|show|me|mujhe|koi|kuch|do|hai|the|a|an|for|under|below|ke|andar|rs\.?|rupees?|₹|\d+/g,' ').trim().split(/\s+/).filter(w=>w.length>1);
+        const found=items.filter(p=>terms.some(t=>productText(p).includes(t)));
+        showProducts(found,'Aapki product search ke results');return;
       }
-
-      // Budget filter
-      const budgetMatch = q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|(?:under|below|ke andar|within)\s*(\d{2,6})/i);
-      const budget = budgetMatch ? Number(budgetMatch[1] || budgetMatch[2]) : null;
-
-      const categoryWords = [
-        ['winter', /winter|hoodie|jacket|sweater|sweatshirt|windcheater/],
-        ['men', /men|mens|male|ladk|boy|boys/],
-        ['women', /women|womens|female|ladki|girl|girls|saree/],
-        ['kids', /kids|child|children|baby/],
-        ['sports', /sports|track|gym|activewear/],
-        ['footwear', /footwear|shoes|shoe|sandal|slipper/],
-        ['accessories', /accessor|belt|wallet|cap|bag|watch/]
-      ];
-
-      const cat = categoryWords.find(x => x[1].test(q));
-
-      if (budget !== null || /500 ke andar|under 500|below 500|budget|affordable|kam budget/.test(q)) {
-        const limit = budget ?? 500;
-        let found = items.filter(p => priceOf(p) <= limit);
-        if (cat) found = found.filter(p => cat[1].test(productText(p)));
-        showProducts(found.sort((a, b) => priceOf(a) - priceOf(b)), (cat ? cat[0] + ' ' : '') + '₹' + limit + ' ke andar products');
-        return;
-      }
-
-      if (cat) {
-        showProducts(items.filter(p => cat[1].test(productText(p))), cat[0] + ' collection ke products');
-        return;
-      }
-
-      // Free-text product search
-      if (/product search|search product|find product|dhundo|dikh|dikhao|chahiye|looking for|search/.test(q)) {
-        const terms = q.replace(/product|search|find|dhundo|dikh|dikhao|chahiye|please|show|me|mujhe|koi|kuch|do|hai|the|a|an|for|under|below|ke|andar|rs\.?|rupees?|₹|\d+/g, ' ')
-          .trim()
-          .split(/\s+/)
-          .filter(w => w.length > 1);
-        const found = items.filter(p => terms.some(t => productText(p).includes(t)));
-        showProducts(found, 'Aapki product search ke results');
-        return;
-      }
-
-      // Category overview
-      if (/category|kya milta|products|product|kapde|collection|catalog/.test(q)) {
-        addMessage('Aaradhya Mart par Men’s Wear, Women’s Wear, Kids Wear, Sports Wear, Winter Wear, Accessories aur Footwear categories hain. Product ka naam ya category likhein, main catalog mein search karunga.', 'bot');
-        return;
-      }
-
-      // Greeting
-      if (/hello|hi|namaste|hey/.test(q)) {
-        addMessage('Namaste 🙏 Welcome to Aaradhya Mart! Main product search, price, order tracking page, cancellation, return/exchange, payment aur delivery se judi help kar sakta hoon.', 'bot');
-        return;
-      }
-
-      // Fallback to web search
+      if(/category|kya milta|products|product|kapde|collection|catalog/.test(q)){addMessage('Aaradhya Mart par Men’s Wear, Women’s Wear, Kids Wear, Sports Wear, Winter Wear, Accessories aur Footwear categories hain. Product ka naam ya category likhein, main catalog mein search karunga.','bot');return}
+      if(/hello|hi|namaste|hey/.test(q)){addMessage('Namaste 🙏 Welcome to Aaradhya Mart! Main product search, price, order tracking page, cancellation, return/exchange, payment aur delivery se judi help kar sakta hoon.','bot');return}
       googleSearch(text);
     }
-
-    /* ---------- EVENT LISTENERS ---------- */
-    window.addEventListener('message', e => {
-      if (e.origin !== location.origin || !e.data || e.data.type !== 'AARADHYA_AI_QUESTION') return;
-      input.value = String(e.data.question || '').slice(0, 300);
-      form.requestSubmit();
-    });
-
-    document.getElementById('aiSuggestions').addEventListener('click', e => {
-      const b = e.target.closest('.ai-suggestion');
-      if (b) {
-        input.value = b.textContent;
-        form.requestSubmit();
-      }
-    });
-
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      const text = input.value.trim();
-      if (!text || send.disabled) return;
-      input.value = '';
-      addMessage(text, 'user');
-      send.disabled = true;
-
-      try {
-        answer(text);
-      } catch (err) {
-        addMessage('Maaf kijiye, is sawaal ka jawab abhi nahi de paaya. Kripya WhatsApp support try karein.', 'bot');
-        console.error('Aaradhya Smart Assistant:', err);
-      } finally {
-        send.disabled = false;
-        input.focus();
-      }
-    });
-
-    /* ---------- QUERY PARAM AUTO-ASK ---------- */
-    window.addEventListener('DOMContentLoaded', () => {
-      const q = new URLSearchParams(location.search).get('q');
-      if (q) {
-        const inputEl = document.getElementById('aiInput');
-        inputEl.value = q;
-        document.getElementById('aiForm').requestSubmit();
-      }
-    });
-
-    /* ---------- EMBED DRAWER CLOSE BEHAVIOUR ---------- */
-    (() => {
-      const embedded = new URLSearchParams(window.location.search).get('embed') === '1' && window.parent !== window;
-      if (!embedded) return;
-
-      const closeDrawer = (event) => {
-        event.preventDefault();
-        window.parent.postMessage({ type: 'AARADHYA_AI_CLOSE' }, window.location.origin);
-      };
-
-      document.querySelectorAll('.ai-back, .ai-logo').forEach(link => {
-        link.addEventListener('click', closeDrawer);
-        link.setAttribute('href', '#close-ai-drawer');
-        link.setAttribute('aria-label', link.classList.contains('ai-back')
-          ? 'Back to Shop and close assistant'
-          : 'Close assistant and return to shop');
-      });
-    })();
+    window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='AARADHYA_AI_QUESTION')return;input.value=String(e.data.question||'').slice(0,300);form.requestSubmit();});
+    document.getElementById('aiSuggestions').addEventListener('click',e=>{const b=e.target.closest('.ai-suggestion');if(b){input.value=b.textContent;form.requestSubmit()}});
+    form.addEventListener('submit',e=>{e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;input.value='';addMessage(text,'user');send.disabled=true;try{answer(text)}catch(err){addMessage('Maaf kijiye, is sawaal ka jawab abhi nahi de paaya. Kripya WhatsApp support try karein.','bot');console.error('Aaradhya Smart Assistant:',err)}finally{send.disabled=false;input.focus()}});
   })();
+
 </script>
-</body>
-</html>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(location.search).get('q');if(q){const input=document.getElementById('aiInput');input.value=q;document.getElementById('aiForm').requestSubmit();}});
+
+<script>
+// In the homepage drawer, navigation back to the shop should close the drawer,
+// not load index.html inside the iframe. On the standalone AI page, normal navigation remains.
+(() => {
+  const embedded = new URLSearchParams(window.location.search).get('embed') === '1' && window.parent !== window;
+  if (!embedded) return;
+  const closeDrawer = (event) => {
+    event.preventDefault();
+    window.parent.postMessage({ type: 'AARADHYA_AI_CLOSE' }, window.location.origin);
+  };
+  document.querySelectorAll('.ai-back, .ai-logo').forEach(link => {
+    link.addEventListener('click', closeDrawer);
+    link.setAttribute('href', '#close-ai-drawer');
+    link.setAttribute('aria-label', link.classList.contains('ai-back') ? 'Back to Shop and close assistant' : 'Close assistant and return to shop');
+  });
+})();
+</script>
+</script></body></html>
