@@ -325,7 +325,11 @@
       color: var(--navy);
     }
 
-    /* Mobile search remains visible; responsive header rules below place it under the brand row. */
+    @media (max-width: 768px) {
+      .header-search-container {
+        display: none;
+      }
+    }
 
     /* ============ MARKETPLACE CATEGORY BALANCE ============ */
     .home-store-grid .home-category-card{min-height:290px}
@@ -373,26 +377,26 @@
     @media(max-width:650px){.home-category-section,.home-budget-section{padding:40px 5%}.home-category-grid{grid-template-columns:1fr;gap:12px}.home-category-card{min-height:170px}.home-category-card strong{font-size:17px}.home-budget-grid{grid-template-columns:repeat(2,1fr);gap:9px}.home-budget-card{padding:17px 13px}.home-budget-card b{font-size:21px}.home-promo-row{grid-template-columns:1fr;padding:35px 5%;gap:12px}.home-promo-card{min-height:205px;padding:24px}.home-service-strip{grid-template-columns:repeat(2,1fr);padding:20px 4%;gap:8px}.home-service-item{justify-content:flex-start}.home-intro-strip{font-size:10px;gap:8px}}
 
 
-  /* Product search results only — no filter controls */
-  .header-search-results{
-    position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:10000;
-    display:none;background:#fff;border:1px solid #e3e8ee;border-radius:14px;
-    box-shadow:0 16px 40px rgba(16,36,59,.16);padding:12px;
-    max-height:70vh;overflow-y:auto;
-  }
-  .header-search-results.active{display:block}
-  .am-search-heading{font-size:11px;color:#64748b;padding:2px 3px 10px;font-weight:600}
+  /* Universal search & filters */
+  .am-universal-filter{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:1000;background:#fff;border:1px solid #dbe2ea;border-radius:14px;box-shadow:0 16px 40px rgba(16,36,59,.18);padding:12px;color:#10243b;max-height:75vh;overflow:auto}
+  .am-universal-filter.active{display:block}
+  .am-filter-row{display:flex;gap:8px;align-items:center;margin-bottom:9px}
+  .am-filter-row select{min-width:0;flex:1;border:1px solid #d5dde6;border-radius:8px;background:#fff;padding:9px 10px;color:#10243b;font-size:12px}
+  .am-price-row label{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap;color:#475569}
+  .am-price-row input[type=number]{width:78px;border:1px solid #d5dde6;border-radius:7px;padding:8px;font-size:12px}
+  .am-stock-label{gap:5px!important}
+  #amClearFilters{border:1px solid #10243b;background:#10243b;color:#fff;border-radius:8px;padding:8px 11px;font-size:12px;cursor:pointer}
+  .am-filter-summary{font-size:11px;color:#64748b;padding:2px 3px 6px}
   .am-universal-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .am-universal-card{display:flex;gap:9px;align-items:center;text-decoration:none;color:#10243b;
-    border:1px solid #edf0f4;border-radius:10px;padding:8px;min-width:0;transition:background .2s,border-color .2s}
-  .am-universal-card:hover{background:#f8fafc;border-color:#d7c39f}
+  .am-universal-card{display:flex;gap:9px;align-items:center;text-decoration:none;color:#10243b;border:1px solid #edf0f4;border-radius:10px;padding:8px;min-width:0}
   .am-universal-card img{width:58px;height:58px;object-fit:cover;border-radius:8px;background:#f1f5f9;flex:0 0 58px}
   .am-universal-card .am-card-text{min-width:0;flex:1}
   .am-universal-card strong{display:block;font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis}
   .am-universal-card small{display:block;color:#64748b;font-size:10px;margin-top:3px}
-  .am-universal-card b{display:block;font-size:12px;color:#a8844b;margin-top:4px}
-  .am-no-results{padding:18px;text-align:center;color:#64748b;font-size:13px}
-  @media(max-width:650px){.am-universal-results{grid-template-columns:1fr}.header-search-results{left:0;right:0;max-height:65vh;padding:9px}}
+  .am-universal-card b{display:block;font-size:12px;color:#b58a4b;margin-top:4px}
+  .am-no-results{padding:18px;text-align:center;color:#64748b;font-size:13px;grid-column:1/-1}
+  @media(max-width:650px){.am-filter-row{flex-wrap:wrap}.am-filter-row select{flex-basis:30%;font-size:11px;padding:8px 5px}.am-price-row label{font-size:10px}.am-price-row input[type=number]{width:60px}.am-universal-results{grid-template-columns:1fr}.am-universal-filter{left:-4px;right:-4px}}
+
 
     /* ===== Homepage premium polish v4: visual-only, no markup/JS changes ===== */
     .hero-new{background-position:center 38%;background-attachment:scroll;isolation:isolate}
@@ -487,9 +491,8 @@
     .header-actions .header-cart-btn { flex:0 0 auto!important;width:auto!important;min-height:38px!important;padding:8px 9px!important;font-size:11px!important;gap:4px!important;border-radius:999px!important; }
     .header-actions .header-cart-label { display:inline!important; }
     .header-actions .cart-badge { width:18px!important;height:18px!important;font-size:10px!important; }
-    .header-search-container { display:block!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important;position:relative!important; }
-    .header-search-input { display:block!important;width:100%!important;min-height:44px!important;border-radius:12px!important;font-size:14px!important; }
-    .header-search-results { left:0!important;right:0!important;width:100%!important;max-height:65vh!important; }
+    .header-search-container { grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important; }
+    .header-search-input { min-height:42px!important;border-radius:12px!important;font-size:13px!important; }
     .trust-badges-bar { display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:10px 12px!important; }
     .trust-badge { flex-basis:auto!important;justify-content:center!important;font-size:10px!important; }
     .hero-new { min-height:0!important;padding:34px 18px 30px!important;border-radius:0 0 20px 20px!important; }
@@ -582,7 +585,11 @@
  .am-home-banner-arrow{width:28px;height:28px}
 }
 @media(prefers-reduced-motion:reduce){.am-home-banner-slide{transition:none}.am-home-banner-cta{transition:none}}
-/* Product search dropdown is styled in the header search section. */
+/* Keep universal search filters from opening as a raw control row on focus */
+.am-universal-filter{display:none!important}
+.am-universal-filter.active{display:block!important;position:absolute!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;z-index:10000!important;background:#fff!important;border:1px solid #dbe2ea!important;border-radius:14px!important;box-shadow:0 16px 40px rgba(16,36,59,.18)!important;padding:12px!important}
+.am-filter-row select,.am-price-row input[type=number]{box-sizing:border-box!important;border:1px solid #d5dde6!important;border-radius:8px!important;background:#fff!important;padding:9px 10px!important;color:#10243b!important;font:12px Arial,sans-serif!important;min-height:36px!important}
+.am-price-row label{display:flex!important;align-items:center!important;gap:5px!important;font-size:11px!important;white-space:nowrap!important}
 
 
     /* Separate Aaradhya AI page launcher */
@@ -594,53 +601,6 @@
     .ai-dock-link .dock-tip{position:absolute;bottom:calc(100% + 9px);background:#10243b;color:#fff;padding:5px 8px;border-radius:6px;font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
     .ai-dock-link:hover .dock-tip{opacity:1}
     @media(max-width:600px){.ai-launcher-dock{right:8px;bottom:82px;gap:5px;padding:5px}.ai-fab{padding:10px 12px;font-size:12px}.ai-dock-link{width:36px;height:36px}.ai-dock-link svg{width:19px;height:19px}}
-
-  /* ===== Mobile trust badges visibility fix ===== */
-  @media (max-width: 650px) {
-    .site-header {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) auto !important;
-      grid-template-rows: auto auto !important;
-    }
-    .header-search-container {
-      grid-column: 1 / -1 !important;
-      grid-row: 2 !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      margin: 0 !important;
-    }
-    .trust-badges-bar {
-      display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      grid-auto-flow: row !important;
-      align-items: center !important;
-      justify-items: center !important;
-      gap: 8px 10px !important;
-      width: 100% !important;
-      height: auto !important;
-      min-height: 76px !important;
-      box-sizing: border-box !important;
-      padding: 10px 12px !important;
-      overflow: visible !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-    }
-    .trust-badges-bar .trust-badge {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      min-height: 28px !important;
-      flex: none !important;
-      white-space: nowrap !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      font-size: 10px !important;
-    }
-  }
-  /* ===== End mobile trust badges visibility fix ===== */
-
 </style>
   <style>
 
@@ -800,9 +760,8 @@
     .header-actions .header-cart-btn{flex:0 0 auto!important;width:auto!important;min-height:40px!important;padding:8px 10px!important;font-size:11px!important;gap:5px!important;border-radius:999px!important}
     .header-actions .header-cart-label{display:inline!important}
     .header-actions .cart-badge{width:18px!important;height:18px!important;font-size:10px!important}
-    .header-search-container{display:block!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important;position:relative!important}
-    .header-search-input{display:block!important;width:100%!important;min-height:44px!important;border-radius:12px!important;font-size:14px!important}
-    .header-search-results{left:0!important;right:0!important;width:100%!important;max-height:65vh!important}
+    .header-search-container{grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important}
+    .header-search-input{min-height:42px!important;border-radius:12px!important}
     .trust-badges-bar{gap:8px!important;padding:10px 9px!important}
     .trust-badge{flex-basis:calc(50% - 6px)!important;font-size:10px!important;justify-content:center!important}
   }
@@ -832,53 +791,86 @@
 @media(prefers-reduced-motion:reduce){.ai-drawer,.ai-drawer-backdrop,.ai-drawer.open,.ai-drawer-bar,.ai-drawer-close,.ai-fab{transition:none!important;animation:none!important;transform:none!important}}
 </style>
 
-<style id="am-mobile-trust-badges-final-fix">
-/* Final override: keep all four trust badges visible on narrow screens */
-@media screen and (max-width: 650px) {
-  .trust-badges-bar {
+<style id="am-trust-badges-mobile-final">
+/* Aaradhya Mart: definitive mobile trust-strip fix */
+#amTrustBadges {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+@media screen and (max-width: 760px) {
+  #amTrustBadges {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-template-rows: repeat(2, minmax(30px, auto)) !important;
+    grid-template-rows: repeat(2, minmax(38px, auto)) !important;
     grid-auto-flow: row !important;
     align-items: center !important;
     justify-items: stretch !important;
-    gap: 8px 6px !important;
+    gap: 7px 4px !important;
     width: 100% !important;
     height: auto !important;
-    min-height: 84px !important;
+    min-height: 100px !important;
     max-height: none !important;
-    padding: 10px 8px !important;
+    margin: 0 !important;
+    padding: 10px 6px !important;
     box-sizing: border-box !important;
     overflow: visible !important;
-    flex-wrap: unset !important;
     visibility: visible !important;
     opacity: 1 !important;
   }
-  .trust-badges-bar > .trust-badge {
+  #amTrustBadges > .trust-badge,
+  #amTrustBadges > .trust-badge:nth-child(1),
+  #amTrustBadges > .trust-badge:nth-child(2),
+  #amTrustBadges > .trust-badge:nth-child(3),
+  #amTrustBadges > .trust-badge:nth-child(4) {
     display: flex !important;
     position: static !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
     align-items: center !important;
     justify-content: center !important;
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 30px !important;
+    min-height: 38px !important;
     max-height: none !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
     flex: none !important;
+    transform: none !important;
+    clip: auto !important;
+    clip-path: none !important;
     white-space: nowrap !important;
     overflow: visible !important;
     visibility: visible !important;
     opacity: 1 !important;
-    font-size: 10px !important;
-    line-height: 1.2 !important;
     color: #34465a !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
   }
-  .trust-badges-bar > .trust-badge svg {
+  #amTrustBadges > .trust-badge svg {
     display: inline-block !important;
     flex: 0 0 18px !important;
     width: 18px !important;
     height: 18px !important;
     visibility: visible !important;
     opacity: 1 !important;
+  }
+}
+@media screen and (max-width: 380px) {
+  #amTrustBadges { column-gap: 2px !important; padding-left: 3px !important; padding-right: 3px !important; }
+  #amTrustBadges > .trust-badge { font-size: 9px !important; gap: 4px !important; }
+}
+/* Keep mobile product search visible even if an older stylesheet hides it */
+@media screen and (max-width: 768px) {
+  .site-header .header-search-container {
+    display: block !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
   }
 }
 </style>
@@ -893,6 +885,20 @@
     <div class="header-search-container">
       <input type="text" id="headerSearchInput" class="header-search-input" placeholder="Search for Products, Brands and More..." autocomplete="off">
       <div id="headerSearchResults" class="header-search-results"></div>
+      <div class="am-universal-filter" id="amUniversalFilter" aria-label="Universal product search filters">
+        <div class="am-filter-row">
+          <select id="amStoreFilter" aria-label="Store"><option value="All">All Stores</option><option value="Fashion">Fashion</option><option value="Kirana">Kirana</option><option value="Print">Print</option></select>
+          <select id="amCategoryFilter" aria-label="Category"><option value="All">All Categories</option></select>
+          <select id="amSortFilter" aria-label="Sort products"><option value="relevance">Relevance</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name A–Z</option></select>
+        </div>
+        <div class="am-filter-row am-price-row">
+          <label>Min ₹ <input id="amMinPrice" type="number" min="0" placeholder="0"></label>
+          <label>Max ₹ <input id="amMaxPrice" type="number" min="0" placeholder="Any"></label>
+          <label class="am-stock-label"><input id="amInStock" type="checkbox"> In stock only</label>
+          <button id="amClearFilters" type="button">Clear</button>
+        </div>
+        <div class="am-filter-summary" id="amFilterSummary">Start typing to search across all stores.</div>
+      </div>
     </div>
 
     <div class="header-actions" style="display: flex; gap: 8px; align-items: center;">
@@ -908,7 +914,7 @@
   </section>
 
   <!-- TRUST BADGES -->
-  <div class="trust-badges-bar">
+  <div class="trust-badges-bar" id="amTrustBadges">
     <div class="trust-badge"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>100% Secure</div>
     <div class="trust-badge"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>Fast Delivery</div>
     <div class="trust-badge"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>Cash on Delivery</div>
@@ -1256,113 +1262,55 @@
       } catch(e) {}
     }
 
-    /* ============ HEADER PRODUCT SEARCH ============ */
+    /* ============ HEADER SEARCH BAR ============ */
     async function initHeaderSearch() {
+      const snap = await getDocs(collection(db, "products"));
+      snap.forEach(d => allProductsForSearch.push({ id: d.id, ...d.data() }));
+      window.allProductsForSearch = allProductsForSearch;
       const input = document.getElementById("headerSearchInput");
       const resultsBox = document.getElementById("headerSearchResults");
-      if (!input || !resultsBox) return;
-
-      const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[ch]));
-
-      const priceOf = product => {
-        const raw = product.price ?? product.sellingPrice ?? product.selling_price ?? "";
-        const value = Number(String(raw).replace(/[^0-9.]/g, ""));
-        return Number.isFinite(value) ? value : 0;
-      };
-
-      const textOf = product => [
-        product.name, product.category, product.store, product.description,
-        product.brand, product.tags, product.color, product.colors,
-        product.size, product.sizes
-      ].flat().filter(Boolean).join(" ").toLowerCase();
-
-      const storeFile = store => ({
-        Fashion: "fashion.html",
-        Kirana: "kirana.html",
-        Print: "print.html"
-      }[store] || "index.html");
-
-      function renderResults() {
-        const query = input.value.trim().toLowerCase();
-        if (!query) {
-          resultsBox.classList.remove("active");
-          resultsBox.innerHTML = "";
-          return;
-        }
-
-        const terms = query.split(/\s+/).filter(Boolean);
-        const matches = allProductsForSearch
-          .filter(product => {
-            const searchableText = textOf(product);
-            return terms.every(term => searchableText.includes(term));
-          })
-          .slice(0, 12);
-
-        const heading = `<div class="am-search-heading">${matches.length} product${matches.length === 1 ? "" : "s"} found</div>`;
-        const cards = matches.map(product => {
-          const image = String(
-            product.image || product.imageUrl || product.images?.[0] || ""
-          ).split(",")[0].trim();
-          const name = escapeHTML(product.name || "Product");
-          const category = escapeHTML(product.category || "General");
-          const store = escapeHTML(product.store || "");
-          const href = storeFile(product.store);
-          const price = priceOf(product).toLocaleString("en-IN");
-
-          return `<a class="am-universal-card" href="${href}">
-            <img src="${escapeHTML(image || "https://placehold.co/120x120?text=Product")}"
-                 alt="${name}"
-                 onerror="this.onerror=null;this.src='https://placehold.co/120x120?text=Product'">
-            <span class="am-card-text">
-              <strong>${name}</strong>
-              <small>${category}${store ? " · " + store : ""}</small>
-              <b>₹${price}</b>
-            </span>
-          </a>`;
-        }).join("");
-
-        resultsBox.innerHTML = heading +
-          (matches.length
-            ? `<div class="am-universal-results">${cards}</div>`
-            : `<div class="am-no-results">No matching products found. Try another product name.</div>`);
-        resultsBox.classList.add("active");
+      const filterPanel = document.getElementById("amUniversalFilter");
+      const storeSelect = document.getElementById("amStoreFilter");
+      const categorySelect = document.getElementById("amCategoryFilter");
+      const sortSelect = document.getElementById("amSortFilter");
+      const minPrice = document.getElementById("amMinPrice");
+      const maxPrice = document.getElementById("amMaxPrice");
+      const inStock = document.getElementById("amInStock");
+      const summary = document.getElementById("amFilterSummary");
+      const clearBtn = document.getElementById("amClearFilters");
+      let filtered = [];
+      const priceOf = p => { const n=Number(String(p.price ?? p.sellingPrice ?? p.selling_price ?? '').replace(/[^0-9.]/g,'')); return Number.isFinite(n)?n:0; };
+      const textOf = p => [p.name,p.category,p.store,p.description,p.brand,p.tags,p.color,p.colors,p.size,p.sizes].flat().filter(Boolean).join(' ').toLowerCase();
+      const storeFile = s => ({Fashion:'fashion.html',Kirana:'kirana.html',Print:'print.html'}[s] || 'index.html');
+      function updateCategories(){
+        const store=storeSelect.value;
+        const cats=[...new Set(allProductsForSearch.filter(p=>store==='All'||p.store===store).map(p=>p.category).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+        const current=categorySelect.value;categorySelect.innerHTML='<option value="All">All Categories</option>'+cats.map(c=>`<option value="${String(c).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[x]))}">${String(c).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[x]))}</option>`).join('');
+        if(cats.includes(current))categorySelect.value=current;
       }
-
-      // Load the same Firestore products collection used by the existing homepage.
-      try {
-        const snapshot = await getDocs(collection(db, "products"));
-        allProductsForSearch = snapshot.docs.map(item => ({
-          id: item.id,
-          ...item.data()
-        }));
-        window.allProductsForSearch = allProductsForSearch;
-      } catch (error) {
-        console.error("Product search could not load products:", error);
-        resultsBox.innerHTML = '<div class="am-no-results">Products could not be loaded. Please try again.</div>';
+      function renderUniversal(){
+        const q=input.value.trim().toLowerCase();const store=storeSelect.value;const cat=categorySelect.value;const sort=sortSelect.value;
+        const min=minPrice.value===''?0:Number(minPrice.value);const max=maxPrice.value===''?Infinity:Number(maxPrice.value);
+        filtered=allProductsForSearch.filter(p=>{
+          if(store!=='All'&&p.store!==store)return false;if(cat!=='All'&&p.category!==cat)return false;
+          if(q&&!textOf(p).includes(q))return false;const price=priceOf(p);if(price<min||price>max)return false;
+          if(inStock.checked&&Number(p.stock)<=0)return false;return true;
+        });
+        if(sort==='low')filtered.sort((a,b)=>priceOf(a)-priceOf(b));else if(sort==='high')filtered.sort((a,b)=>priceOf(b)-priceOf(a));else if(sort==='name')filtered.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+        summary.textContent=`${filtered.length} product${filtered.length===1?'':'s'} found · ${store==='All'?'All Stores':store}${q?' · Search: '+q:''}`;
+        resultsBox.innerHTML='<div class="am-universal-results">'+filtered.slice(0,12).map(p=>{
+          const raw=String(p.image||p.imageUrl||p.images?.[0]||'').split(',')[0].trim();const img=raw||'https://placehold.co/120x120?text=Product';const name=String(p.name||'Product');const safeName=name.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[x]));const store=String(p.store||'');const file=storeFile(store);
+          return `<a class="am-universal-card" href="${file}"><img src="${img}" alt="${safeName}" onerror="this.src='https://placehold.co/120x120?text=Product'"><span class="am-card-text"><strong>${safeName}</strong><small>${String(p.category||'General')} · ${store}</small><b>₹${priceOf(p).toLocaleString('en-IN')}</b></span></a>`;
+        }).join('')+(filtered.length===0?'<div class="am-no-results">😕 No matching products. Try changing filters or search terms.</div>':'')+'</div>';
+        resultsBox.classList.add('active');filterPanel.classList.add('active');
       }
-
-      input.addEventListener("input", renderResults);
-      input.addEventListener("focus", () => {
-        if (input.value.trim()) renderResults();
-      });
-      input.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-          resultsBox.classList.remove("active");
-          input.blur();
-        }
-        if (event.key === "Enter") {
-          const firstResult = resultsBox.querySelector("a.am-universal-card");
-          if (firstResult) window.location.href = firstResult.href;
-        }
-      });
-
-      document.addEventListener("click", event => {
-        if (!event.target.closest(".header-search-container")) {
-          resultsBox.classList.remove("active");
-        }
-      });
+      input.addEventListener('focus',()=>{if(input.value.trim())renderUniversal();});
+      input.addEventListener('input',()=>{if(input.value.trim()){renderUniversal();}else{resultsBox.classList.remove('active');filterPanel.classList.remove('active');summary.textContent='Start typing to search across all stores.';}});
+      [storeSelect,categorySelect,sortSelect,minPrice,maxPrice,inStock].forEach(el=>el.addEventListener('change',renderUniversal));
+      storeSelect.addEventListener('change',updateCategories);
+      clearBtn.addEventListener('click',()=>{input.value='';storeSelect.value='All';sortSelect.value='relevance';minPrice.value='';maxPrice.value='';inStock.checked=false;updateCategories();categorySelect.value='All';renderUniversal();});
+      updateCategories();
+      document.addEventListener('click',e=>{if(!e.target.closest('.header-search-container')){resultsBox.classList.remove('active');filterPanel.classList.remove('active');}});
     }
 
 
