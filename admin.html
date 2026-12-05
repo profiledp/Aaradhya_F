@@ -216,6 +216,12 @@
 
 
     @media(max-width:650px){#defaultHeroSettingsForm{grid-template-columns:1fr!important;}#defaultHeroSettingsForm .form-field{grid-column:1/-1!important;}}
+
+    #tab-dashboard .admin-panel{background:#fff;border:1px solid #e7edf3;border-radius:14px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,.045);margin-bottom:18px}
+    #tab-dashboard .admin-table th{background:#f8fafc;color:#334155}
+    #tab-dashboard .profit-positive{color:#15803d;font-weight:800}
+    #tab-dashboard .profit-negative{color:#dc2626;font-weight:800}
+    @media(max-width:600px){#tab-dashboard .admin-panel{padding:15px}#tab-dashboard .grid-form{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -259,23 +265,70 @@
       <button class="main-tab-btn" onclick="switchMainTab('settings', this)">⚙️ Settings</button>
     </div>
 
-    <!-- Dashboard v2 additions; existing sections retained -->
+    <!-- Dashboard: only requested Store-wise Sales & Profit + Business Expenses -->
     <div id="tab-dashboard" class="tab-content">
       <div class="admin-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div><h2 style="margin:0 0 6px;">Business Dashboard</h2><small style="color:#64748b;">All Stores · Live Firebase data</small></div>
-          <button class="btn btn-primary" onclick="loadDashboard()">↻ Refresh Dashboard</button>
+          <div>
+            <h2 style="margin:0 0 6px;">🏬 Store-wise Sales &amp; Profit</h2>
+            <small style="color:#64748b;">Confirmed, packed, out-for-delivery and delivered orders</small>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="loadDashboard()">↻ Refresh</button>
         </div>
-        <div id="dashboardMessage" style="margin-top:15px;color:#64748b;font-size:13px;">Loading dashboard...</div>
-        <div id="dashboardCards" class="dashboard-grid" style="margin-top:15px;"></div>
+        <div id="storeProfitMessage" style="margin-top:14px;color:#64748b;font-size:13px;">Loading store sales...</div>
+        <div style="width:100%;overflow-x:auto;">
+          <table class="admin-table" style="min-width:650px;">
+            <thead><tr><th>Store</th><th>Sales</th><th>Product Cost</th><th>Expenses</th><th>Net Profit</th></tr></thead>
+            <tbody id="storeProfitRows"><tr><td colspan="5">Loading...</td></tr></tbody>
+          </table>
+        </div>
       </div>
-      <div class="dashboard-two-col">
-        <div class="admin-panel"><h2>🚨 Stock Alerts</h2><div id="dashboardStockAlerts">Loading...</div></div>
-        <div class="admin-panel"><h2>🏆 Top Selling Products</h2><div id="dashboardTopProducts">Loading...</div></div>
-      </div>
-      <div class="admin-panel"><h2>🧾 Recent Orders</h2><div id="dashboardRecentOrders">Loading...</div></div>
-    </div>
 
+      <div class="admin-panel">
+        <h2>➕ Record Business Expense</h2>
+        <form id="businessExpenseForm" class="grid-form">
+          <div class="form-field">
+            <label for="expenseStore">Store</label>
+            <select id="expenseStore" required>
+              <option value="All">Common / All Stores</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Print">Print</option>
+              <option value="Kirana">Kirana</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="expenseCategory">Expense Category</label>
+            <select id="expenseCategory" required>
+              <option value="Rent">Rent</option>
+              <option value="Electricity">Electricity</option>
+              <option value="Transport">Transport</option>
+              <option value="Packaging">Packaging</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Salary">Salary</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="expenseAmount">Amount (₹)</label>
+            <input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="Enter amount">
+          </div>
+          <div class="form-field">
+            <label for="expenseDate">Expense Date</label>
+            <input id="expenseDate" type="date" required>
+          </div>
+          <div class="form-field full">
+            <label for="expenseNote">Note (optional)</label>
+            <input id="expenseNote" maxlength="250" placeholder="Short description">
+          </div>
+          <div class="form-field full">
+            <button class="btn btn-primary" id="saveExpenseBtn" type="submit">SAVE EXPENSE</button>
+            <span id="expenseFormMessage" role="status" style="margin-left:10px;font-size:12px;color:#64748b;"></span>
+          </div>
+        </form>
+        <h3 style="margin-top:22px;">Recent Business Expenses</h3>
+        <div id="businessExpenseList">Loading expenses...</div>
+      </div>
+    </div>
 
     <!-- 1. PRODUCTS -->
     <div id="tab-products" class="tab-content active">
@@ -493,7 +546,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, increment, query, orderBy, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, increment, query, orderBy, runTransaction, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
     const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
@@ -607,6 +660,167 @@
     window.removeImage = function(index) {
       currentImagesArray.splice(index, 1);
       renderImagePreview();
+    };
+
+
+    // ==========================================
+    // DASHBOARD: STORE-WISE SALES & PROFIT
+    // AND BUSINESS EXPENSE ENTRY
+    // ==========================================
+
+    const moneyINR = value => "₹" + (Number(value) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    const businessStores = ["Fashion", "Print", "Kirana"];
+    const expenseDateInput = document.getElementById("expenseDate");
+    if (expenseDateInput) expenseDateInput.value = new Date().toLocaleDateString("en-CA");
+
+    function orderCountsForProfit(order) {
+      return ["Confirmed", "Packed", "Out for Delivery", "Delivered"].includes(order.status || "");
+    }
+
+    function resolveItemStore(item, productMap) {
+      const productId = item.id || item.productId || "";
+      const product = productMap.get(productId) || {};
+      const store = item.store || product.store || "";
+      if (businessStores.includes(store)) return store;
+      const prefix = String(productId).toUpperCase().slice(0, 2);
+      return prefix === "AF" ? "Fashion" : prefix === "AP" ? "Print" : prefix === "AK" ? "Kirana" : "Fashion";
+    }
+
+    window.loadDashboard = async function() {
+      const message = document.getElementById("storeProfitMessage");
+      const rows = document.getElementById("storeProfitRows");
+      const expenseList = document.getElementById("businessExpenseList");
+      if (!message || !rows) return;
+      message.textContent = "Loading store sales and expenses...";
+      try {
+        const [ordersSnap, productsSnap, expensesSnap] = await Promise.all([
+          getDocs(collection(db, "orders")),
+          getDocs(collection(db, "products")),
+          getDocs(collection(db, "expenses"))
+        ]);
+        const productMap = new Map();
+        productsSnap.forEach(d => productMap.set(d.id, d.data()));
+
+        const totals = Object.fromEntries(businessStores.map(store => [store, { sales: 0, cost: 0, expenses: 0, missingCost: 0 }]));
+        ordersSnap.forEach(orderDoc => {
+          const order = orderDoc.data();
+          if (!orderCountsForProfit(order)) return;
+          const items = Array.isArray(order.items) ? order.items : [];
+          const subtotals = items.map(item => Math.max(0, Number(item.price || item.sellingPrice || 0)) * Math.max(0, Number(item.qty ?? item.quantity ?? 1)));
+          const itemSubtotal = subtotals.reduce((a,b) => a+b, 0);
+          const orderRevenue = Math.max(0, Number(order.totalAmount ?? order.subtotal ?? 0));
+          items.forEach((item, index) => {
+            const store = resolveItemStore(item, productMap);
+            const qty = Math.max(0, Number(item.qty ?? item.quantity ?? 1));
+            const revenue = itemSubtotal > 0 ? orderRevenue * subtotals[index] / itemSubtotal : 0;
+            const product = productMap.get(item.id || item.productId) || {};
+            const unitCostValue = item.purchaseCost ?? item.costPrice ?? item.cost ?? product.purchaseCost ?? product.costPrice;
+            const unitCost = Number(unitCostValue);
+            totals[store].sales += revenue;
+            if (unitCostValue !== undefined && unitCostValue !== null && unitCostValue !== "" && Number.isFinite(unitCost)) {
+              totals[store].cost += Math.max(0, unitCost) * qty;
+            } else {
+              totals[store].missingCost += qty;
+            }
+          });
+        });
+
+        const expenses = [];
+        expensesSnap.forEach(d => expenses.push({ id: d.id, ...d.data() }));
+        expenses.sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
+        const totalSales = businessStores.reduce((sum, store) => sum + totals[store].sales, 0);
+        const commonExpenses = expenses.filter(e => e.store === "All").reduce((sum,e) => sum + Math.max(0, Number(e.amount)||0), 0);
+        const directExpenses = Object.fromEntries(businessStores.map(store => [store, expenses.filter(e => e.store === store).reduce((sum,e) => sum + Math.max(0, Number(e.amount)||0), 0)]));
+        businessStores.forEach(store => {
+          const allocatedCommon = totalSales > 0 ? commonExpenses * totals[store].sales / totalSales : commonExpenses / businessStores.length;
+          totals[store].expenses = directExpenses[store] + allocatedCommon;
+        });
+
+        rows.innerHTML = businessStores.map(store => {
+          const t = totals[store];
+          const profit = t.sales - t.cost - t.expenses;
+          const profitClass = profit >= 0 ? "profit-positive" : "profit-negative";
+          return `<tr>
+            <td><strong>${store}</strong></td>
+            <td>${moneyINR(t.sales)}</td>
+            <td>${moneyINR(t.cost)}${t.missingCost ? `<div style="font-size:10px;color:#b45309;">Cost missing for ${t.missingCost} item(s)</div>` : ""}</td>
+            <td>${moneyINR(t.expenses)}</td>
+            <td class="${profitClass}">${moneyINR(profit)}</td>
+          </tr>`;
+        }).join("");
+        const missingTotal = businessStores.reduce((sum,store) => sum + totals[store].missingCost, 0);
+        message.textContent = `${ordersSnap.size} orders checked · Sales include confirmed and later-stage orders only.${missingTotal ? " Profit is an estimate: purchase cost is missing for some items." : ""}`;
+
+        if (expenseList) {
+          expenseList.innerHTML = expenses.length ? `
+            <div style="overflow-x:auto;">
+              <table class="admin-table" style="min-width:560px;">
+                <thead><tr><th>Date</th><th>Store</th><th>Category / Note</th><th>Amount</th><th>Action</th></tr></thead>
+                <tbody>${expenses.slice(0,30).map(e => `<tr>
+                  <td>${String(e.date || "-")}</td>
+                  <td>${String(e.store || "All")}</td>
+                  <td>${String(e.category || "Other")}${e.note ? `<div style="font-size:11px;color:#64748b;">${String(e.note)}</div>` : ""}</td>
+                  <td>${moneyINR(e.amount)}</td>
+                  <td><button type="button" class="btn-outline" onclick="deleteBusinessExpense('${e.id}')">Delete</button></td>
+                </tr>`).join("")}</tbody>
+              </table>
+            </div>` : '<p style="color:#64748b;font-size:13px;">No business expenses recorded yet.</p>';
+        }
+      } catch (error) {
+        console.error("Dashboard load error:", error);
+        message.textContent = "Could not load dashboard. Check Firestore Rules and connection.";
+        rows.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">${error.message || "Loading failed"}</td></tr>`;
+        if (expenseList) expenseList.textContent = "Expense records could not be loaded.";
+      }
+    };
+
+    document.getElementById("businessExpenseForm")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const btn = document.getElementById("saveExpenseBtn");
+      const msg = document.getElementById("expenseFormMessage");
+      const amount = Number(document.getElementById("expenseAmount").value);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        msg.textContent = "Please enter a valid amount.";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "SAVING...";
+      msg.textContent = "";
+      try {
+        await addDoc(collection(db, "expenses"), {
+          store: document.getElementById("expenseStore").value,
+          category: document.getElementById("expenseCategory").value,
+          amount,
+          date: document.getElementById("expenseDate").value,
+          note: document.getElementById("expenseNote").value.trim(),
+          createdAt: serverTimestamp(),
+          createdBy: auth.currentUser?.uid || ""
+        });
+        document.getElementById("expenseAmount").value = "";
+        document.getElementById("expenseNote").value = "";
+        msg.textContent = "Expense saved successfully.";
+        showToast("Business expense saved.");
+        await loadDashboard();
+      } catch (error) {
+        console.error("Expense save error:", error);
+        msg.textContent = "Save failed: " + (error.message || "Permission denied");
+        showToast("Expense save failed. Check Firestore Rules.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "SAVE EXPENSE";
+      }
+    });
+
+    window.deleteBusinessExpense = async function(expenseId) {
+      if (!confirm("Delete this expense record?")) return;
+      try {
+        await deleteDoc(doc(db, "expenses", expenseId));
+        showToast("Expense deleted.");
+        await loadDashboard();
+      } catch (error) {
+        console.error(error);
+        showToast("Could not delete expense.", "error");
+      }
     };
 
     async function loadProducts() {
