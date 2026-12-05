@@ -274,27 +274,6 @@
         <div class="admin-panel"><h2>🏆 Top Selling Products</h2><div id="dashboardTopProducts">Loading...</div></div>
       </div>
       <div class="admin-panel"><h2>🧾 Recent Orders</h2><div id="dashboardRecentOrders">Loading...</div></div>
-      <div class="admin-panel">
-        <h2>➕ Record Business Expense</h2>
-        <form id="expenseForm" class="grid-form">
-          <div class="form-field"><label>Expense Date</label><input id="expenseDate" type="date" required></div>
-          <div class="form-field"><label>Category</label><select id="expenseCategory"><option>Rent</option><option>Electricity</option><option>Transport</option><option>Packaging</option><option>Marketing</option><option>Salary</option><option>Other</option></select></div>
-          <div class="form-field"><label>Amount (₹)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required></div>
-          <div class="form-field"><label>Note</label><input id="expenseNote" maxlength="160" placeholder="Optional details"></div>
-          <div class="form-field full"><button class="btn btn-primary" type="submit" id="saveExpenseBtn">SAVE EXPENSE</button></div>
-        </form>
-        <div id="expenseList" style="margin-top:12px"></div>
-      </div>
-      <div class="admin-panel">
-        <h2>💰 Profit & Loss</h2>
-        <p style="color:#64748b;font-size:12px;margin-top:-6px">Confirmed, Packed, Out for Delivery and Delivered orders only. Profit is estimated from saved purchase costs.</p>
-        <div class="dashboard-grid" id="profitLossCards"></div>
-      </div>
-      <div class="dashboard-two-col">
-        <div class="admin-panel"><h2>📈 Daily Sales (Last 14 Days)</h2><canvas id="dailySalesChart" height="180"></canvas></div>
-        <div class="admin-panel"><h2>📊 Monthly Sales (Last 12 Months)</h2><canvas id="monthlySalesChart" height="180"></canvas></div>
-      </div>
-      <div class="admin-panel"><h2>🏬 Store-wise Sales & Profit</h2><div id="storeAnalytics"></div></div>
     </div>
 
 
@@ -308,8 +287,7 @@
             <div class="form-field"><label>Store</label><select id="pStore"><option value="Fashion">Fashion</option><option value="Print">Print</option><option value="Kirana">Kirana</option></select></div>
             <div class="form-field"><label>Product Name</label><input id="pName" required></div>
             <div class="form-field"><label>Category</label><input id="pCategory" required></div>
-            <div class="form-field"><label>Selling Price (₹)</label><input id="pPrice" type="number" required min="0" step="0.01"></div>
-            <div class="form-field"><label>Purchase Cost / Piece (₹)</label><input id="pCost" type="number" min="0" step="0.01" placeholder="Your buying cost"><small style="color:#64748b">Admin only. Never shown on storefront.</small></div>
+            <div class="form-field"><label>Price (₹)</label><input id="pPrice" type="number" required></div>
             <div class="form-field"><label>Original Price (₹)</label><input id="pOriginal" type="number"></div>
             <div class="form-field"><label>Unit (e.g. 1kg, 500g)</label><input id="pUnit" placeholder="Mention Base Unit"></div>
             <div class="form-field"><label>Stock</label><input id="pStock" type="number" required value="10"></div>
@@ -513,7 +491,6 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, increment, query, orderBy, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -716,7 +693,6 @@
           document.getElementById("pName").value = p.name;
           document.getElementById("pCategory").value = p.category;
           document.getElementById("pPrice").value = p.price;
-          document.getElementById("pCost").value = p.purchaseCost ?? p.costPrice ?? "";
           document.getElementById("pOriginal").value = p.originalPrice;
           document.getElementById("pUnit").value = p.unit || "";
           document.getElementById("pStock").value = p.stock;
@@ -777,7 +753,6 @@
           name: document.getElementById("pName").value,
           category: document.getElementById("pCategory").value,
           price: Number(document.getElementById("pPrice").value),
-          purchaseCost: Number(document.getElementById("pCost").value) || 0,
           originalPrice: Number(document.getElementById("pOriginal").value) || 0,
           unit: document.getElementById("pUnit").value,
           stock: Number(document.getElementById("pStock").value),
@@ -827,127 +802,14 @@
       if (match) return new Date(Number(match[3]), Number(match[2])-1, Number(match[1]));
       return null;
     }
-    let dailySalesChartInstance = null;
-    let monthlySalesChartInstance = null;
-    const moneyINR = value => '₹' + (Number(value)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
-    function getOrderDateSafe(order) {
-      const raw = order.orderDate || order.createdAt || order.date || '';
-      if (raw && typeof raw.toDate === 'function') return raw.toDate();
-      const parsed = new Date(raw);
-      return Number.isNaN(parsed.getTime()) ? null : parsed;
-    }
-    function getItemStore(item, productMap) {
-      const direct = String(item.store || item.storeName || '').toLowerCase();
-      if (direct.includes('fashion')) return 'Fashion';
-      if (direct.includes('kirana')) return 'Kirana';
-      if (direct.includes('print')) return 'Print';
-      const id = String(item.productId || item.id || item.productID || '');
-      const product = productMap.get(id);
-      if (product?.store) return product.store;
-      if (id.toUpperCase().startsWith('AF-')) return 'Fashion';
-      if (id.toUpperCase().startsWith('AK-')) return 'Kirana';
-      if (id.toUpperCase().startsWith('AP-')) return 'Print';
-      return 'Other';
-    }
-    function renderSalesChart(canvasId, labels, values, label, oldChart) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas || !window.Chart) return oldChart;
-      if (oldChart) oldChart.destroy();
-      return new Chart(canvas, {type:'bar',data:{labels,datasets:[{label,data:values,borderWidth:1,borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'₹'+Number(v).toLocaleString('en-IN')}}}}});
-    }
-    function renderBusinessAnalytics(orders, products, expenses = []) {
-      const productMap = new Map(products.map(p => [String(p.docId), p]));
-      for (const p of products) if (p.productId) productMap.set(String(p.productId), p);
-      const valid = orders.filter(o => ['Confirmed','Packed','Out for Delivery','Delivered'].includes(o.status));
-      let revenue=0, cogs=0, knownCost=true;
-      const byStore = {Fashion:{sales:0,cost:0,orders:0},Kirana:{sales:0,cost:0,orders:0},Print:{sales:0,cost:0,orders:0},Other:{sales:0,cost:0,orders:0}};
-      const daily = new Map(), monthly = new Map();
-      const now = new Date();
-      const startDaily = new Date(now.getFullYear(),now.getMonth(),now.getDate()-13);
-      const startMonth = new Date(now.getFullYear(),now.getMonth()-11,1);
-      for (const order of valid) {
-        const date = getOrderDateSafe(order);
-        const items = Array.isArray(order.items) ? order.items : [];
-        const orderRevenue = Number(order.totalAmount)||0;
-        revenue += orderRevenue;
-        let orderItemSubtotal = items.reduce((sum,it)=>sum+(Number(it.price)||0)*(Number(it.qty??it.quantity)||0),0);
-        for (const item of items) {
-          const qty = Number(item.qty ?? item.quantity)||0;
-          const itemPrice = Number(item.price)||0;
-          const product = productMap.get(String(item.productId || item.id || item.productID || ''));
-          const snapshot = Array.isArray(order.costSnapshot) ? order.costSnapshot.find(x => String(x.productId) === String(item.productId || item.id || item.productID)) : null;
-          const unitCost = Number(snapshot?.purchaseCost ?? item.purchaseCostSnapshot ?? item.costPriceSnapshot ?? item.purchaseCost ?? product?.purchaseCost ?? product?.costPrice);
-          const itemCostKnown = Number.isFinite(unitCost) && unitCost >= 0 && (snapshot?.purchaseCost != null || item.purchaseCostSnapshot != null || item.costPriceSnapshot != null || item.purchaseCost != null || product?.purchaseCost != null || product?.costPrice != null);
-          if (!itemCostKnown) knownCost=false;
-          const itemCost = itemCostKnown ? unitCost*qty : 0;
-          cogs += itemCost;
-          const store = getItemStore(item,productMap);
-          const target = byStore[store] || byStore.Other;
-          const lineRevenue = orderItemSubtotal > 0 ? orderRevenue*((itemPrice*qty)/orderItemSubtotal) : 0;
-          target.sales += lineRevenue; target.cost += itemCost;
-          target.orders += 1;
-        }
-        if (date) {
-          const dayKey = [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
-          const monthKey = dayKey.slice(0,7);
-          if (date >= startDaily) daily.set(dayKey,(daily.get(dayKey)||0)+orderRevenue);
-          if (date >= startMonth) monthly.set(monthKey,(monthly.get(monthKey)||0)+orderRevenue);
-        }
-      }
-      const expenseTotal = expenses.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
-      const grossProfit = revenue-cogs;
-      const netProfit = grossProfit-expenseTotal;
-      const cards = document.getElementById('profitLossCards');
-      if (cards) cards.innerHTML = [
-        ['Sales Revenue',moneyINR(revenue),'Confirmed through Delivered'],
-        ['Purchase Cost / COGS',moneyINR(cogs),knownCost?'Based on saved product costs':'Some historical items have no saved cost'],
-        ['Gross Profit',moneyINR(grossProfit),knownCost?'Revenue minus purchase cost':'Estimated; missing costs treated as ₹0'],
-        ['Business Expenses',moneyINR(expenseTotal),'Expenses entered in this dashboard'],
-        ['Net Profit / Loss',moneyINR(netProfit),'Gross profit minus recorded expenses'],
-        ['Gross Margin',revenue?((grossProfit/revenue)*100).toFixed(1)+'%':'0.0%','Before operating expenses']
-      ].map(x=>`<div class="dash-card"><div class="dash-label">${dashboardEscape(x[0])}</div><div class="dash-value">${dashboardEscape(x[1])}</div><div class="dash-note">${dashboardEscape(x[2])}</div></div>`).join('');
-      const dayLabels=[], dayValues=[];
-      for(let i=13;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);const k=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');dayLabels.push(k.slice(5));dayValues.push(daily.get(k)||0);}
-      const monthLabels=[], monthValues=[];
-      for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;monthLabels.push(k);monthValues.push(monthly.get(k)||0);}
-      dailySalesChartInstance=renderSalesChart('dailySalesChart',dayLabels,dayValues,'Daily Sales',dailySalesChartInstance);
-      monthlySalesChartInstance=renderSalesChart('monthlySalesChart',monthLabels,monthValues,'Monthly Sales',monthlySalesChartInstance);
-      const box=document.getElementById('storeAnalytics');
-      if(box) box.innerHTML='<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Store</th><th>Sales</th><th>Purchase Cost</th><th>Gross Profit</th></tr></thead><tbody>'+Object.entries(byStore).filter(([k,v])=>v.sales||v.cost).map(([k,v])=>`<tr><td><strong>${dashboardEscape(k)}</strong></td><td>${moneyINR(v.sales)}</td><td>${moneyINR(v.cost)}</td><td>${moneyINR(v.sales-v.cost)}</td></tr>`).join('')+'</tbody></table></div>';
-    }
-
-    function renderExpenseList(expenses) {
-      const box = document.getElementById('expenseList');
-      if (!box) return;
-      const sorted = [...expenses].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,20);
-      box.innerHTML = sorted.length ? '<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th>Action</th></tr></thead><tbody>' + sorted.map(e=>`<tr><td>${dashboardEscape(e.date||'')}</td><td>${dashboardEscape(e.category||'Other')}</td><td>${dashboardEscape(e.note||'')}</td><td>${moneyINR(e.amount)}</td><td><button class="btn btn-danger" data-expense-delete="${dashboardEscape(e.docId)}">Delete</button></td></tr>`).join('') + '</tbody></table></div>' : '<p style="color:#64748b">No expenses recorded yet.</p>';
-      box.querySelectorAll('[data-expense-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('Delete this expense record?'))return;try{await deleteDoc(doc(db,'expenses',btn.dataset.expenseDelete));showToast('Expense deleted');loadDashboard();}catch(err){showToast('Could not delete expense: '+err.message,'error');}}));
-    }
-    const localISODate = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-    const expenseDateInput = document.getElementById('expenseDate');
-    if (expenseDateInput) expenseDateInput.value = localISODate();
-    document.getElementById('expenseForm')?.addEventListener('submit', async e=>{
-      e.preventDefault();
-      const btn=document.getElementById('saveExpenseBtn'); btn.disabled=true; btn.textContent='SAVING…';
-      try {
-        const ref=doc(collection(db,'expenses'));
-        await setDoc(ref,{date:document.getElementById('expenseDate').value,category:document.getElementById('expenseCategory').value,amount:Number(document.getElementById('expenseAmount').value),note:document.getElementById('expenseNote').value.trim(),createdAt:new Date()});
-        e.target.reset(); document.getElementById('expenseDate').value=localISODate(); showToast('Expense saved'); loadDashboard();
-      } catch(err){showToast('Expense save failed: '+err.message,'error');}
-      finally{btn.disabled=false;btn.textContent='SAVE EXPENSE';}
-    });
-
     window.loadDashboard = async function() {
       const msg = document.getElementById('dashboardMessage');
       const cards = document.getElementById('dashboardCards');
       msg.textContent = 'Loading dashboard data...';
       try {
-        const [ordersSnap, productsSnap, expensesSnap] = await Promise.all([getDocs(collection(db, 'orders')), getDocs(collection(db, 'products')), getDocs(collection(db, 'expenses'))]);
+        const [ordersSnap, productsSnap] = await Promise.all([getDocs(collection(db, 'orders')), getDocs(collection(db, 'products'))]);
         const orders = ordersSnap.docs.map(d => ({docId:d.id, ...d.data()}));
         const products = productsSnap.docs.map(d => ({docId:d.id, ...d.data()}));
-        const expenses = expensesSnap.docs.map(d => ({docId:d.id, ...d.data()}));
-        renderBusinessAnalytics(orders, products, expenses);
-        renderExpenseList(expenses);
         const confirmedOrders = orders.filter(o => ['Confirmed','Packed','Out for Delivery','Delivered'].includes(o.status));
         const confirmedValue = confirmedOrders.reduce((sum,o)=>sum + (Number(o.totalAmount)||0),0);
         const pendingCount = orders.filter(o => (o.status || 'Pending') === 'Pending').length;
@@ -1278,18 +1140,6 @@
           const timeStr = now.toLocaleString("en-IN", { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
           const history = { ...(orderData.statusHistory || {}), [newStatus]: timeStr };
           const updates = { status: newStatus, statusHistory: history };
-          if (shouldDeduct && !Array.isArray(orderData.costSnapshot)) {
-            const costById = new Map();
-            for (let i = 0; i < productRefs.length; i++) {
-              const pdata = productSnaps[i].data();
-              costById.set(productRefs[i].id, Number(pdata.purchaseCost ?? pdata.costPrice) || 0);
-            }
-            updates.costSnapshot = items.map(item => {
-              const pid = String(item.id || item.productId || item.productID || '');
-              const product = productSnaps[productRefs.findIndex(x => x.id === pid)]?.data() || {};
-              return { productId: pid, name: item.name || product.name || '', store: item.store || product.store || '', qty: Number(item.qty ?? item.quantity) || 0, sellingPrice: Number(item.price) || 0, purchaseCost: costById.get(pid) || 0 };
-            });
-          }
           if (newStatus === "Cancelled") {
             if (!cancellation || !cancellation.reason) throw new Error("Please select a cancellation reason.");
             updates.cancellationReason = cancellation.reason;
