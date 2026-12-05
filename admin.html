@@ -228,6 +228,31 @@
     .expense-delete { border:0; border-radius:6px; padding:6px 9px; background:#fee2e2; color:#b91c1c; font-weight:700; cursor:pointer; }
     @media(max-width:600px){ #tab-dashboard #expenseForm { grid-template-columns:1fr; } #tab-dashboard #expenseForm .form-field.full { grid-column:auto; } }
 
+
+    /* Aaradhya Mart classic premium admin finish */
+    #tab-dashboard { color:#172337; }
+    #tab-dashboard .admin-panel { position:relative; }
+    #tab-dashboard .admin-panel h2 { font-family:Georgia,serif; font-size:21px; }
+    #tab-dashboard .admin-panel p { line-height:1.55; }
+    #tab-dashboard #dashboardCards { grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); }
+    #tab-dashboard .dash-card { display:flex; flex-direction:column; justify-content:center; }
+    #tab-dashboard .dash-label { color:#64748b; font-size:10px; font-weight:800; letter-spacing:1px; }
+    #tab-dashboard .dash-value { font-family:Georgia,serif; color:#14243a; font-size:30px; }
+    #tab-dashboard #storeProfitTable { border-collapse:separate; border-spacing:0; }
+    #tab-dashboard #storeProfitTable th { background:#f4f6fa; color:#334155; font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
+    #tab-dashboard #storeProfitTable th:first-child { border-radius:10px 0 0 0; }
+    #tab-dashboard #storeProfitTable th:last-child { border-radius:0 10px 0 0; }
+    #tab-dashboard #storeProfitTable td { background:#fff; }
+    #tab-dashboard #expenseForm input,#tab-dashboard #expenseForm select { min-height:43px; border:1px solid #d8e0ea; border-radius:9px; background:#fff; }
+    #tab-dashboard #expenseForm input:focus,#tab-dashboard #expenseForm select:focus { outline:none; border-color:#243b58; box-shadow:0 0 0 3px rgba(36,59,88,.10); }
+    #tab-dashboard #expenseForm button { min-height:42px; border-radius:9px; letter-spacing:.4px; }
+    .custom-premium-toast { z-index:100001!important; border-radius:12px!important; box-shadow:0 14px 40px rgba(15,23,42,.22)!important; font-weight:700!important; }
+    #amConfirmDialog { border:1px solid rgba(212,175,55,.38); }
+    #amConfirmDialog .am-confirm-icon { background:#fff7e6; color:#a87913; }
+    #amConfirmDialog #amConfirmOk { background:linear-gradient(135deg,#172337,#294766); box-shadow:0 5px 14px rgba(23,35,55,.2); }
+    #amConfirmDialog #amConfirmOk:hover { background:#10243b; }
+    @media(max-width:600px){ #tab-dashboard #dashboardCards{grid-template-columns:repeat(2,minmax(0,1fr));} #tab-dashboard .admin-panel h2{font-size:18px;} }
+
   </style>
 </head>
 <body>
@@ -994,7 +1019,7 @@
       box.innerHTML=sorted.length ? sorted.map(e=>`<div class="expense-row"><div><strong>${esc(e.category||'Expense')} · ${expenseCurrency(e.amount)}</strong><div style="color:#64748b;font-size:11px;margin-top:4px;">${esc(e.store||'')} · ${esc(e.date||'')}${e.note?' · '+esc(e.note):''}</div></div><button type="button" class="expense-delete" data-expense-delete="${esc(e.id)}">Delete</button></div>`).join('') : '<p style="color:#64748b;">No expenses recorded yet.</p>';
       box.querySelectorAll('[data-expense-delete]').forEach(button=>{
         button.addEventListener('click',async()=>{
-          if(!confirm('Delete this expense record?')) return;
+          if(!(await showAdminConfirm('Delete expense record?', 'This business expense will be permanently removed. This action cannot be undone.', 'Yes, Delete'))) return;
           try {
             await deleteDoc(doc(db,'expenses',button.dataset.expenseDelete));
             showToast('Expense deleted.');
@@ -1500,19 +1525,27 @@
     bf('homeBannerMobileImage').addEventListener('input',()=>{const u=bf('homeBannerMobileImage').value.trim();if(!u){bf('homeBannerMobileImagePreview').innerHTML='';return;}try{const parsed=new URL(u);if(parsed.protocol!=='https:'){bf('homeBannerMobileImagePreview').innerHTML='<small style="color:#b91c1c">Please use an HTTPS image URL.</small>';return;}bf('homeBannerMobileImagePreview').innerHTML=`<img src="${bEsc(u)}" alt="Mobile banner preview" style="width:min(100%,220px);max-height:260px;object-fit:cover;border-radius:8px;" onerror="this.insertAdjacentHTML('afterend','<small style=\'color:#b91c1c\'>Image could not be loaded. Use a direct public image URL.</small>')">`;}catch(e){bf('homeBannerMobileImagePreview').innerHTML='<small style="color:#b91c1c">Enter a valid image URL.</small>';}});
     async function loadHomeBannerList(){const box=bf('homeBannerList');try{const snap=await getDocs(collection(db,'homeBanners')),rows=[];snap.forEach(d=>rows.push({id:d.id,...d.data()}));rows.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));if(!rows.length){box.innerHTML='<p>No banners yet. Click Add New Banner.</p>';return;}box.innerHTML=rows.map(b=>`<div class="banner-admin-card"><img src="${bEsc(b.imageUrl||'https://placehold.co/320x160?text=Banner')}" alt="Banner" onerror="this.src='https://placehold.co/320x160?text=Banner'"><div><h4>${bEsc(b.title||'Untitled')}</h4><p>${bEsc(b.badge||'OFFER')} · Order ${Number(b.sortOrder)||0}</p><p>${bEsc(b.subtitle||'')}</p>${b.mobileImageUrl?'<small style="color:#64748b">Mobile image added</small>':''}<span class="banner-state ${b.active===true?'active':'inactive'}">${b.active===true?'ACTIVE':'INACTIVE'}</span></div><div class="banner-admin-actions"><button class="banner-edit" type="button" data-edit="${bEsc(b.id)}">EDIT</button><button class="banner-delete" type="button" data-del="${bEsc(b.id)}">DELETE</button></div></div>`).join('');box.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>editBanner(rows.find(b=>b.id===x.dataset.edit)));box.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>removeBanner(x.dataset.del));}catch(e){console.error(e);box.innerHTML='<p style="color:#b91c1c">Could not load banners. Check Firestore rules.</p>';}}
     function editBanner(b){if(!b)return;bf('homeBannerEditId').value=b.id;bf('homeBannerExistingImage').value=b.imageUrl||'';bf('homeBannerImage').value=b.imageUrl||'';bf('homeBannerMobileImage').value=b.mobileImageUrl||'';bf('homeBannerMobileImagePreview').innerHTML=b.mobileImageUrl?`<img src="${bEsc(b.mobileImageUrl)}" alt="Current mobile banner" style="width:min(100%,220px);max-height:260px;object-fit:cover;border-radius:8px;">`:'';bf('homeBannerTitle').value=b.title||'';bf('homeBannerBadge').value=b.badge||'';bf('homeBannerSubtitle').value=b.subtitle||'';bf('homeBannerButton').value=b.buttonText||'Shop Now';bf('homeBannerLink').value=b.link||'#shops';bf('homeBannerStart').value=b.startDate||'';bf('homeBannerEnd').value=b.endDate||'';bf('homeBannerOrder').value=Number(b.sortOrder)||0;bf('homeBannerActive').value=b.active===true?'true':'false';bf('homeBannerImagePreview').innerHTML=b.imageUrl?`<img src="${bEsc(b.imageUrl)}" alt="Current banner" style="width:min(100%,480px);max-height:150px;object-fit:cover;border-radius:8px;">`:'';bf('homeBannerSaveBtn').textContent='UPDATE BANNER';bf('homeBannerManager').scrollIntoView({behavior:'smooth'});}
-    function showBannerDeleteConfirm(){
+    function showAdminConfirm(title, message, confirmLabel='Confirm'){
       const overlay=document.getElementById('amConfirmOverlay');
       const cancel=document.getElementById('amConfirmCancel');
       const ok=document.getElementById('amConfirmOk');
-      if(!overlay||!cancel||!ok)return Promise.resolve(window.confirm('Delete this homepage banner?'));
+      const titleEl=document.getElementById('amConfirmTitle');
+      const messageEl=document.getElementById('amConfirmMessage');
+      if(!overlay||!cancel||!ok) return Promise.resolve(false);
+      titleEl.textContent=title;
+      messageEl.textContent=message;
+      ok.textContent=confirmLabel;
       overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');
       ok.focus();
       return new Promise(resolve=>{
         let settled=false;
-        const finish=value=>{if(settled)return;settled=true;overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true');cancel.removeEventListener('click',onCancel);ok.removeEventListener('click',onOk);overlay.removeEventListener('click',onBackdrop);document.removeEventListener('keydown',onKey);resolve(value);};
+        const finish=value=>{if(settled)return;settled=true;overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true');cancel.removeEventListener('click',onCancel);ok.removeEventListener('click',onOk);overlay.removeEventListener('click',onBackdrop);document.removeEventListener('keydown',onKey);ok.textContent='Yes, Delete';resolve(value);};
         const onCancel=()=>finish(false),onOk=()=>finish(true),onBackdrop=e=>{if(e.target===overlay)finish(false)},onKey=e=>{if(e.key==='Escape')finish(false);if(e.key==='Enter'&&overlay.classList.contains('is-open'))finish(true);};
         cancel.addEventListener('click',onCancel);ok.addEventListener('click',onOk);overlay.addEventListener('click',onBackdrop);document.addEventListener('keydown',onKey);
       });
+    }
+    function showBannerDeleteConfirm(){
+      return showAdminConfirm('Delete homepage banner?', 'This banner will be removed from your homepage slider. This action cannot be undone.', 'Yes, Delete');
     }
     async function removeBanner(id){if(!(await showBannerDeleteConfirm()))return;try{await deleteDoc(doc(db,'homeBanners',id));showToast('Banner deleted!');await loadHomeBannerList();}catch(e){console.error(e);showToast('Could not delete banner. Check Firestore permissions.','error');}}
     function bannerTimeout(promise, label, ms=30000) {
