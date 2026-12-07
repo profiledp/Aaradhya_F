@@ -1067,6 +1067,32 @@
         const q = query(collection(db, "orders"), orderBy("orderDate", "desc"));
         const snap = await getDocs(q);
         if(snap.empty) { ordersList.innerHTML = "<p>No orders found.</p>"; return; }
+
+        // One-time-compatible repair: restore review metadata for older Delivered orders.
+        // This runs only in the authenticated Admin Orders view.
+        const deliveredOrders = snap.docs.filter(d => (d.data().status || "") === "Delivered" && d.data().orderId);
+        await Promise.all(deliveredOrders.map(async d => {
+          const order = d.data();
+          const trackingRef = doc(db, "orderTracking", order.orderId);
+          const trackingSnap = await getDoc(trackingRef);
+          const tracking = trackingSnap.exists() ? trackingSnap.data() : {};
+          if (!Array.isArray(tracking.reviewProducts) || !tracking.reviewProducts.length) {
+            const reviewProducts = (Array.isArray(order.items) ? order.items : [])
+              .map(item => ({
+                productId: String(item.productId || item.id || item.productID || ""),
+                productName: String(item.name || item.productName || "Product")
+              }))
+              .filter(item => item.productId);
+            await setDoc(trackingRef, {
+              orderId: order.orderId,
+              status: order.status,
+              orderDate: order.orderDate || tracking.orderDate || "",
+              statusHistory: order.statusHistory || tracking.statusHistory || {},
+              reviewProducts,
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+          }
+        }));
         renderOrderCards(snap.docs);
       } catch(e) { ordersList.innerHTML = "Error loading orders."; }
     }
@@ -1307,11 +1333,27 @@
           if (!orderSnap.exists()) throw new Error("Order not found.");
           const orderData = orderSnap.data();
           const oldStatus = orderData.status || "Pending";
-          if (oldStatus === newStatus) return;
 
-          // Keep public order-tracking record synchronized with Admin status.
+          // Keep public order-tracking record synchronized with Admin status and review eligibility.
           const trackingRef = orderData.orderId ? doc(db, "orderTracking", orderData.orderId) : null;
           const trackingSnap = trackingRef ? await transaction.get(trackingRef) : null;
+          const reviewProducts = (Array.isArray(orderData.items) ? orderData.items : [])
+            .map(item => ({
+              productId: String(item.productId || item.id || item.productID || ""),
+              productName: String(item.name || item.productName || "Product")
+            }))
+            .filter(item => item.productId);
+
+          // Also repairs older orders already marked Delivered when the admin re-selects Delivered.
+          if (oldStatus === newStatus) {
+            if (newStatus === "Delivered" && trackingRef) {
+              const existingTracking = trackingSnap && trackingSnap.exists() ? trackingSnap.data() : {};
+              if (!Array.isArray(existingTracking.reviewProducts) || !existingTracking.reviewProducts.length) {
+                transaction.set(trackingRef, { orderId: orderData.orderId, status: "Delivered", reviewProducts, updatedAt: new Date().toISOString() }, { merge: true });
+              }
+            }
+            return;
+          }
 
           const items = Array.isArray(orderData.items) ? orderData.items : [];
           const qtyByProduct = new Map();
@@ -1367,7 +1409,13 @@
           if (trackingRef) {
             const trackingData = trackingSnap && trackingSnap.exists() ? trackingSnap.data() : {};
             const trackingHistory = { ...(trackingData.statusHistory || orderData.statusHistory || {}), [newStatus]: timeStr };
-            const trackingUpdates = { orderId: orderData.orderId, status: newStatus, statusHistory: trackingHistory };
+            const trackingUpdates = {
+              orderId: orderData.orderId,
+              status: newStatus,
+              statusHistory: trackingHistory,
+              reviewProducts,
+              updatedAt: now.toISOString()
+            };
             if (newStatus === "Cancelled" && cancellation) {
               trackingUpdates.cancellationReason = cancellation.reason;
               trackingUpdates.cancellationDetails = cancellation.details || "";
@@ -1447,12 +1495,15 @@
         const r = d.data();
         return `
           <div class="order-card" style="border-left: 4px solid #f59e0b;">
-            <h4><span>${r.productName}</span> <span style="color:#f59e0b;">${'⭐'.repeat(r.rating)}</span></h4>
-            <p><strong>Customer:</strong> ${r.customerName} | <strong>Date:</strong> ${r.date}</p>
-            <p><strong>Comment:</strong> ${r.comment}</p>
-            <p style="margin-top:10px;"><button class="btn btn-danger" onclick="deleteReview('${d.id}')" style="padding:5px 10px; font-size:11px;">Delete</button></p>
+            <h4><span>${bEsc(r.productName)}</span> <span style="color:#f59e0b;">${'⭐'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}</span></h4>
+            <p><strong>Customer:</strong> ${bEsc(r.customerName)} | <strong>Date:</strong> ${bEsc(r.date)}</p>
+            <p><strong>Comment:</strong> ${bEsc(r.comment)}</p>
+            <p style="margin-top:10px;"><button class="btn btn-danger" data-review-delete="${bEsc(d.id)}" style="padding:5px 10px; font-size:11px;">Delete</button></p>
           </div>`;
       }).join("");
+      document.getElementById("reviewsList").querySelectorAll("[data-review-delete]").forEach(button => {
+        button.addEventListener("click", () => window.deleteReview(button.dataset.reviewDelete));
+      });
     }
     window.deleteReview = async (id) => { await deleteDoc(doc(db, "reviews", id)); loadReviews(); showToast("Review Deleted!"); };
 
