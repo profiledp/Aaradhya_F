@@ -546,6 +546,11 @@
           status: "Pending",
           orderDate: dateStr,
           statusHistory: { Pending: dateStr },
+          // Keep only the product identifiers/names needed for the delivered-order review prompt.
+          reviewProducts: orderDoc.items.map(item => ({
+            productId: String(item.productId || item.id || ""),
+            productName: String(item.name || "Product")
+          })).filter(item => item.productId),
           updatedAt: serverTimestamp()
         });
         // Store full customer-facing order details locally for the My Orders page.
