@@ -58,6 +58,63 @@
     @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
     @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}}
     @media(max-width:650px){.hero{padding:40px 16px}.steps{grid-template-columns:1fr}.step{display:flex;text-align:left;gap:14px;align-items:center;padding:16px}.step-icon{flex:0 0 54px;margin:0}.charge-row{grid-template-columns:1fr;gap:3px;padding:13px 16px}.charge-head{display:none}.charge-row span:first-child{font-weight:700;color:var(--navy)}.charge-row span:nth-child(2):before{content:"डिलीवरी चार्ज: ";font-weight:400;color:var(--muted)}.charge-row span:nth-child(3):before{content:"समय: ";font-weight:400;color:var(--muted)}.help{flex-direction:column;text-align:center;align-items:stretch}.help-actions{flex-direction:column}.wa,.call-btn{text-align:center}.intro{padding:17px}.track-link{align-items:flex-start;flex-direction:column}.info-card{padding:16px}}
+
+    /* Mobile-first readability and layout correction */
+    .wrap{width:min(920px,calc(100% - 32px));}
+    .steps{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .step{min-width:0;overflow-wrap:anywhere;}
+    .step h3,.step p{overflow-wrap:anywhere;word-break:normal;}
+    .charge-row{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.2fr);}
+    .charge-row span{min-width:0;overflow-wrap:anywhere;}
+    .info-card,.track-link,.area,.notice,.intro{min-width:0;overflow-wrap:anywhere;}
+    .info-card p,.notice,.area p,.intro p{font-size:15px;line-height:1.85;}
+    .section-title{font-size:clamp(18px,3vw,23px);line-height:1.4;}
+    @media(max-width:700px){
+      .wrap{width:calc(100% - 28px);margin:20px auto 34px;}
+      .hero{padding:36px 16px 32px;}
+      .hero-icon{width:64px;height:64px;font-size:36px;border-radius:19px;}
+      .hero h1{font-size:29px;}
+      .hero p{font-size:15px;line-height:1.7;}
+      .steps{grid-template-columns:minmax(0,1fr)!important;gap:11px;}
+      .step{display:flex;flex-direction:row;text-align:left;align-items:center;gap:14px;padding:15px 16px;width:100%;}
+      .step-icon{flex:0 0 50px;width:50px;height:50px;margin:0;font-size:25px;}
+      .step h3{font-size:16px;line-height:1.45;}
+      .step p{font-size:14px;line-height:1.65;}
+      .charge-row{grid-template-columns:minmax(0,1fr)!important;gap:5px;padding:13px 15px;}
+      .charge-head{display:none!important;}
+      .charge-row span{display:block;font-size:14px;line-height:1.6;}
+      .charge-row span:first-child{font-size:15px;font-weight:700;color:var(--navy);}
+      .charge-row span:nth-child(2):before{content:"समय / शुल्क: ";font-weight:600;color:var(--muted);}
+      .charge-row span:nth-child(3):before{content:"जानकारी: ";font-weight:600;color:var(--muted);}
+      .section-title{margin:26px 0 12px;font-size:19px;gap:7px;}
+      .intro{padding:16px;gap:10px;}
+      .intro h2{font-size:17px;}
+      .intro p{font-size:14px;}
+      .notice{padding:14px;font-size:14px;line-height:1.75;}
+      .area{padding:16px;}
+      .area h3{font-size:17px;}
+      .tag{font-size:13px;padding:8px 11px;}
+      .info-card{padding:15px;gap:11px;}
+      .info-icon{width:42px;height:42px;flex-basis:42px;font-size:22px;}
+      .info-card h3{font-size:16px;}
+      .info-card p{font-size:14px;line-height:1.75;}
+      .track-link{padding:14px;gap:8px;}
+      .track-link a{font-size:14px;}
+      .help{padding:18px!important;}
+      .help h2{font-size:19px;}
+      .help p{font-size:14px;line-height:1.7;}
+      .help-actions{flex-direction:column;width:100%;}
+      .help-actions a{width:100%;text-align:center;}
+      .site-footer{padding:18px 12px!important;}
+    }
+    @media(max-width:360px){
+      .wrap{width:calc(100% - 22px);}
+      .hero h1{font-size:25px;}
+      .section-title{font-size:17px;}
+      .step{padding:13px;}
+      .info-card{gap:8px;}
+    }
+
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
