@@ -16,7 +16,7 @@
     if (file === "fashion.html" || file === "kirana.html" || file === "print.html") return "categories";
     if (file === "cart.html") return "cart";
     if (file === "my-orders.html" || file === "track.html") return "orders";
-    if (file === "support.html" || file === "about.html" || file === "delivery-policy.html") return "account";
+    if (file === "support.html" || file === "about.html" || file === "delivery-policy.html" || file === "delivery-policy-hi.html") return "account";
     return "";
   }
 
