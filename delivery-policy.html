@@ -1,165 +1,165 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Local Delivery Policy | Aaradhya Mart</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2310243b'/><text x='50' y='68' font-size='55' font-family='Georgia' fill='%23c5a36b' text-anchor='middle'>A</text></svg>">
+  <meta name="theme-color" content="#10243b">
+  <title>Delivery Policy | डिलीवरी की जानकारी | Aaradhya Mart</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .page-header { background: var(--navy); color: #fff; padding: 60px 7% 50px; text-align: center; position: relative; overflow: hidden; }
-    .page-header::before { content: "🚚"; position: absolute; font-size: 250px; opacity: 0.05; right: -20px; bottom: -50px; transform: rotate(-15deg); }
-    .page-header h1 { font: normal 42px Georgia, serif; margin: 0 0 10px; color: var(--gold); position: relative; }
-    .page-header p { font-size: 15px; color: #cbd5e1; max-width: 600px; margin: 0 auto; position: relative; }
-
-    .policy-container { max-width: 900px; margin: 50px auto; padding: 0 20px; }
+    :root{--navy:#10243b;--navy2:#1e3a5f;--gold:#d6b77f;--ink:#172536;--muted:#526174;--line:#e5eaf0;--green:#16834a}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f5f7fa;color:var(--ink);font-family:Arial,"Noto Sans Devanagari",sans-serif}
+    .site-header{position:relative;z-index:2}
+    .hero{position:relative;overflow:hidden;text-align:center;color:#fff;padding:54px 18px 48px;background:linear-gradient(130deg,var(--navy),var(--navy2))}
+    .hero:before,.hero:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.12);border-radius:50%;width:260px;height:260px;animation:float 8s ease-in-out infinite}
+    .hero:before{left:-90px;top:-145px}.hero:after{right:-100px;bottom:-180px;width:340px;height:340px;animation-delay:-3s}
+    .hero-inner{position:relative;z-index:1;max-width:760px;margin:auto;animation:rise .7s ease both}
+    .hero-icon{font-size:46px;display:inline-grid;place-items:center;width:82px;height:82px;border-radius:25px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);margin-bottom:14px}
+    .hero h1{font-size:clamp(29px,5vw,44px);line-height:1.25;margin:0 0 12px;color:#f1d49d}
+    .hero p{font-size:clamp(15px,2.5vw,18px);line-height:1.8;color:#e4ebf3;margin:0}
+    .wrap{width:min(920px,calc(100% - 30px));margin:30px auto 48px}
+    .intro{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 8px 26px rgba(16,36,59,.06);display:flex;gap:14px;align-items:flex-start;animation:rise .7s .08s both}
+    .intro .tick{flex:0 0 42px;height:42px;border-radius:13px;background:#e9f8ef;color:var(--green);display:grid;place-items:center;font-size:23px}
+    .intro h2{font-size:19px;margin:0 0 6px;color:var(--navy)}
+    .intro p{margin:0;color:var(--muted);line-height:1.8;font-size:15px}
+    .section-title{font-size:23px;color:var(--navy);margin:32px 0 15px;display:flex;gap:10px;align-items:center}
+    .section-title:after{content:"";height:2px;background:var(--gold);flex:1;margin-left:5px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .step{background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px 16px;text-align:center;box-shadow:0 6px 20px rgba(16,36,59,.045);animation:rise .65s both}
+    .step:nth-child(2){animation-delay:.12s}.step:nth-child(3){animation-delay:.24s}
+    .step-icon{width:58px;height:58px;border-radius:18px;background:#f1f5f9;display:grid;place-items:center;font-size:29px;margin:0 auto 12px}
+    .step h3{font-size:17px;color:var(--navy);margin:0 0 7px}.step p{font-size:14px;color:var(--muted);line-height:1.7;margin:0}
+    .charge{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 26px rgba(16,36,59,.05)}
+    .charge-row{display:grid;grid-template-columns:1.05fr 1fr 1.2fr;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);align-items:center}
+    .charge-row:last-child{border-bottom:0}.charge-head{background:var(--navy);color:#fff;font-weight:700}
+    .charge-row span{font-size:14px;line-height:1.6}.charge-row small{font-size:12px;color:var(--muted);font-weight:400}.charge-row:not(.charge-head) span:nth-child(2){font-weight:700;color:var(--green)}
+    .area{border:1px solid #bce8cb;background:linear-gradient(135deg,#effcf3,#fff);border-radius:18px;padding:21px}
+    .area h3{margin:0 0 12px;color:#17683b;font-size:19px}
+    .area-tags{display:flex;flex-wrap:wrap;gap:9px}
+    .tag{background:#fff;border:1px solid #ccebd6;border-radius:999px;padding:9px 14px;color:#17683b;font-size:14px;font-weight:700}
+    .area p{font-size:14px;color:#476253;line-height:1.8;margin:14px 0 0}
+    .notice{margin-top:18px;padding:17px 19px;border-radius:14px;background:#fff7e7;border:1px solid #f5dfad;color:#795516;font-size:14px;line-height:1.85}
+    .help{margin-top:28px;border-radius:20px;padding:25px;background:linear-gradient(130deg,var(--navy),var(--navy2));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:0 12px 28px rgba(16,36,59,.14)}
+    .help h2{font-size:22px;margin:0 0 8px;color:#f1d49d}.help p{margin:0;color:#e2eaf3;font-size:14px;line-height:1.7}
+    .wa{flex-shrink:0;text-decoration:none;background:#20c968;color:#fff;padding:13px 19px;border-radius:999px;font-weight:700;transition:transform .2s,box-shadow .2s}
+    .wa:hover{transform:translateY(-3px);box-shadow:0 8px 20px #20c96855}
     
-    .delivery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px; }
-    .delivery-card { background: #fff; border: 1px solid var(--line); padding: 30px 25px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.02); transition: 0.3s; }
-    .delivery-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(16,36,59,0.08); border-color: var(--gold); }
-    .delivery-card .dc-icon { font-size: 40px; margin-bottom: 15px; display: block; }
-    .delivery-card h3 { font: normal 20px Georgia, serif; color: var(--navy); margin: 0 0 10px; }
-    .delivery-card p { font-size: 14px; color: #4b5563; line-height: 1.6; margin: 0; }
-    .delivery-card strong { color: var(--navy); }
-
-    .section-title { font: normal 28px Georgia, serif; color: var(--navy); margin: 40px 0 20px; border-bottom: 2px solid var(--gold); padding-bottom: 10px; display: inline-block; }
+    .info-card{display:flex;gap:15px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 6px 20px rgba(16,36,59,.045)}
+    .info-icon{width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:#f1f5f9;display:grid;place-items:center;font-size:26px}
+    .info-card h3{margin:0 0 7px;color:var(--navy);font-size:17px}.info-card p{margin:0 0 8px;color:var(--muted);font-size:14px;line-height:1.8}.info-card .muted-en{color:#64748b}.small-note{padding:10px 12px;background:#fff7e7;border-radius:10px;color:#795516!important}
+    .track-link{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .track-link span{font-size:13px;color:var(--muted)}.track-link a{color:var(--green);font-weight:700;text-decoration:none}
+    .help-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+    .call-btn{flex-shrink:0;text-decoration:none;background:#fff;color:var(--navy);padding:13px 19px;border-radius:999px;font-weight:700;transition:transform .2s}
+    .call-btn:hover{transform:translateY(-3px)}
+    .site-footer{text-align:center}
     
-    .charge-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #eee; }
-    .charge-table th { background: var(--navy); color: #fff; padding: 15px; text-align: left; font-size: 14px; }
-    .charge-table td { padding: 15px; border-bottom: 1px solid #eee; font-size: 14px; color: #4b5563; }
-    .charge-table tr:last-child td { border-bottom: none; }
-    .charge-table tr:nth-child(even) { background: #f8f9fa; }
-
-    .area-list { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 25px; margin-bottom: 30px; }
-    .area-list h3 { font: normal 20px Georgia, serif; color: #166534; margin: 0 0 15px; }
-    .area-list ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-    .area-list li { font-size: 14px; color: #166534; display: flex; align-items: center; gap: 8px; }
-    .area-list li::before { content: "✓"; color: #10b981; font-weight: bold; }
-
-    .note-box { background: #fef3c7; border-left: 4px solid #d97706; padding: 15px 20px; border-radius: 0 8px 8px 0; margin-bottom: 40px; }
-    .note-box p { margin: 0; font-size: 14px; color: #92400e; line-height: 1.6; }
-
-    @media (max-width: 650px) {
-      .delivery-grid { grid-template-columns: 1fr; }
-      .page-header h1 { font-size: 32px; }
-      .charge-table th, .charge-table td { padding: 12px 10px; font-size: 13px; }
-    }
-
-    /* Premium delivery policy refresh */
-    .page-header { background: linear-gradient(135deg,#10243b 0%,#1e3a5f 58%,#243f60 100%); padding: clamp(42px,6vw,70px) 7% clamp(38px,5vw,58px); }
-    .page-header h1 { text-shadow: 0 2px 20px rgba(0,0,0,.16); }
-    .policy-container { max-width: 1000px; margin: clamp(28px,4vw,48px) auto; }
-    .delivery-grid { gap: 18px; }
-    .delivery-card { border-radius: 18px; padding: clamp(22px,3vw,32px); box-shadow: 0 10px 28px rgba(16,36,59,.06); }
-    .delivery-card .dc-icon { width: 68px; height: 68px; display: grid; place-items: center; margin: 0 auto 14px; border-radius: 20px; background: #f2f5f9; }
-    .section-title { margin-top: 32px; font-size: clamp(24px,3vw,30px); }
-    .charge-table-wrap { width: 100%; overflow-x: auto; border-radius: 14px; -webkit-overflow-scrolling: touch; }
-    .charge-table { min-width: 540px; border-radius: 14px; box-shadow: 0 10px 28px rgba(16,36,59,.05); }
-    .charge-table th { background: linear-gradient(135deg,#10243b,#1e3a5f); }
-    .charge-table td, .charge-table th { padding: 16px; }
-    .area-list { border-radius: 18px; background: linear-gradient(135deg,#f0fdf4,#f7fff9); padding: clamp(18px,3vw,28px); }
-    .area-list ul { grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); }
-    .note-box { border-radius: 12px; border-left-width: 5px; box-shadow: 0 4px 15px rgba(217,119,6,.06); }
-    .delivery-help-card { display:flex; align-items:center; justify-content:space-between; gap:22px; margin:32px 0 10px; padding:clamp(20px,3vw,30px); border-radius:18px; background:linear-gradient(135deg,#10243b,#1e3a5f); color:#fff; box-shadow:0 12px 30px rgba(16,36,59,.12); }
-    .delivery-help-kicker { color:#d6b77f; font-size:11px; font-weight:800; letter-spacing:2px; }
-    .delivery-help-copy h3 { margin:8px 0; color:#fff; font:normal 24px Georgia,serif; }
-    .delivery-help-copy p { margin:0; color:#d5deea; line-height:1.6; font-size:14px; }
-    .delivery-whatsapp { flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; padding:13px 20px; border-radius:999px; background:#20c968; color:#fff; text-decoration:none; font-weight:700; transition:transform .2s,box-shadow .2s; box-shadow:0 5px 16px rgba(32,201,104,.22); }
-    .delivery-whatsapp:hover { transform:translateY(-2px); box-shadow:0 8px 22px rgba(32,201,104,.28); }
-    @media(max-width:650px) { .policy-container { margin:28px auto; padding:0 16px; } .delivery-card { padding:22px 18px; } .charge-table th,.charge-table td { padding:12px 10px; } .delivery-help-card { flex-direction:column; align-items:stretch; text-align:center; gap:16px; } .delivery-whatsapp { width:100%; box-sizing:border-box; } .area-list ul { grid-template-columns:1fr 1fr; } }
-    @media(prefers-reduced-motion:reduce) { .delivery-card,.delivery-whatsapp { transition:none; } .delivery-card:hover,.delivery-whatsapp:hover { transform:none; } }
+    @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}}
+    @media(max-width:650px){.hero{padding:40px 16px}.steps{grid-template-columns:1fr}.step{display:flex;text-align:left;gap:14px;align-items:center;padding:16px}.step-icon{flex:0 0 54px;margin:0}.charge-row{grid-template-columns:1fr;gap:3px;padding:13px 16px}.charge-head{display:none}.charge-row span:first-child{font-weight:700;color:var(--navy)}.charge-row span:nth-child(2):before{content:"डिलीवरी चार्ज: ";font-weight:400;color:var(--muted)}.charge-row span:nth-child(3):before{content:"समय: ";font-weight:400;color:var(--muted)}.help{flex-direction:column;text-align:center;align-items:stretch}.help-actions{flex-direction:column}.wa,.call-btn{text-align:center}.intro{padding:17px}.track-link{align-items:flex-start;flex-direction:column}.info-card{padding:16px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA MART</strong><small>DELIVERY POLICY</small></span></a>
-    <a href="index.html" class="header-wa" style="background:#fff; color:var(--navy); border:1px solid var(--navy);">← Back to Home</a>
+    <a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA MART</strong><small>DELIVERY POLICY | डिलीवरी जानकारी</small></span></a>
+    <a href="index.html" class="header-wa" style="background:#fff;color:var(--navy);border:1px solid var(--navy);">← Home | होम</a>
   </header>
 
-  <div class="page-header">
-    <h1>Delivery & Shipping</h1>
-    <p>Shop-managed delivery for customers in Bongariya Bazar and nearby villages.</p>
-  </div>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-icon" aria-hidden="true">🛵</div>
+      <h1>आपका सामान, आपके गाँव तक!<br><span style="font-size:.58em;color:#fff;">Fast Local Delivery</span></h1>
+      <p>Aaradhya Mart की Local Delivery Service<br>बोंगरिया बाज़ार और आसपास के गाँवों के लिए।</p>
+    </div>
+  </section>
 
-  <div class="policy-container">
-    
-    <div class="delivery-grid">
-      <div class="delivery-card">
-        <span class="dc-icon">⚡</span>
-        <h3>Local Shop Delivery</h3>
-        <p>Your order is prepared and delivered by <strong>Aaradhya Mart</strong> within our local service area. Delivery timing is confirmed when your order is accepted.</p>
+  <main class="wrap">
+    <section class="intro">
+      <div class="tick">✓</div>
+      <div>
+        <h2>Delivery की आसान जानकारी | Easy Delivery Information</h2>
+        <p>आप वेबसाइट पर ऑर्डर करें। हमारी दुकान आपका ऑर्डर तैयार करके लोकल एरिया में डिलीवरी की व्यवस्था करेगी। Order confirm करने से पहले आपको Delivery Charges और सामान पहुँचने का अनुमानित समय बता दिया जाएगा।</p>
       </div>
-      <div class="delivery-card">
-        <span class="dc-icon">📦</span>
-        <h3>Nearby Villages</h3>
-        <p>We deliver to <strong>Bongariya Bazar and nearby villages</strong>. Availability and delivery timing are confirmed by our shop before the order is accepted.</p>
+    </section>
+
+    <h2 class="section-title">Order कैसे मिलेगा? | How It Works</h2>
+    <section class="steps">
+      <article class="step"><div class="step-icon">🛒</div><div><h3>1. Order करें | Place Order</h3><p>वेबसाइट पर सामान चुनें और अपना नाम, मोबाइल नंबर व गाँव का पूरा पता भरें।</p></div></article>
+      <article class="step"><div class="step-icon">📞</div><div><h3>2. Confirmation | पुष्टि</h3><p>हम आपसे संपर्क करके item availability, delivery charges और delivery time confirm करेंगे।</p></div></article>
+      <article class="step"><div class="step-icon">🏠</div><div><h3>3. Delivery पाएँ | Get Delivery</h3><p>Confirmation के बाद हमारी दुकान आपके पते पर सामान पहुँचाने की व्यवस्था करेगी।</p></div></article>
+    </section>
+
+
+    <h2 class="section-title">Delivery Time | सामान पहुँचने का समय</h2>
+    <section class="charge" aria-label="डिलीवरी समय / Delivery Time">
+      <div class="charge-row charge-head"><span>सामान की Category</span><span>अनुमानित समय</span><span>महत्वपूर्ण जानकारी</span></div>
+      <div class="charge-row"><span>Kirana & Fashion<br><small>किराना और फैशन</small></span><span>1–2 Hours<br><small>लगभग 1 से 2 घंटे</small></span><span>Nearby villages में Fast Delivery. सामान की उपलब्धता और दुकान से Order Confirmation पर निर्भर।</span></div>
+      <div class="charge-row"><span>Print & Customized Items<br><small>प्रिंट और कस्टमाइज्ड सामान</small></span><span>Up to 12 Hours<br><small>12 घंटे तक लग सकते हैं</small></span><span>Same-day delivery संभव है, लेकिन item availability, preparation और order time पर निर्भर करेगी। पहले दुकान से confirm करें।</span></div>
+    </section>
+    <div class="notice"><strong>Delivery Time Note | समय से जुड़ी जानकारी:</strong> ऊपर दिया गया समय अनुमानित है, guaranteed नहीं। Order का समय, सामान की उपलब्धता, customization और आपके गाँव की दूरी के अनुसार समय बदल सकता है। सही समय दुकान से confirmation के बाद ही मान्य होगा।<br><br><strong>यह समय कब से गिना जाएगा?</strong> दुकान द्वारा आपका order confirm किए जाने के बाद। यह अनुमानित समय है, पक्का वादा नहीं।</div>
+
+    <h2 class="section-title">Delivery Charges | डिलीवरी शुल्क कितना होगा?</h2>
+    <section class="charge" aria-label="डिलीवरी चार्ज">
+      <div class="charge-row charge-head"><span>Delivery Area | आपका इलाका</span><span>Delivery Charges | शुल्क</span><span>Confirmation | पुष्टि</span></div>
+      <div class="charge-row"><span>बोंगरिया बाज़ार<br><small>Bongariya Bazar</small></span><span>दुकान बताएगी<br><small>Confirm with shop</small></span><span>ऑर्डर पक्का करते समय<br><small>Before order confirmation</small></span></div>
+      <div class="charge-row"><span>आसपास के गाँव<br><small>Nearby Villages</small></span><span>गाँव के हिसाब से<br><small>Depends on village</small></span><span>ऑर्डर पक्का करते समय<br><small>Before order confirmation</small></span></div>
+      <div class="charge-row"><span>लोकल एरिया से बाहर<br><small>Outside Local Area</small></span><span>डिलीवरी उपलब्ध नहीं<br><small>Delivery not available</small></span><span>—</span></div>
+    </section>
+    <div class="notice"><strong>Important | ध्यान दें:</strong> हर गाँव की दूरी अलग हो सकती है, इसलिए Delivery Charges भी अलग हो सकते हैं। Order confirm करने से पहले हम आपको पूरा charge बता देंगे। आपकी सहमति के बिना order confirm नहीं किया जाएगा।</div>
+
+
+    <h2 class="section-title">Order Tracking | ऑर्डर की स्थिति</h2>
+    <section class="steps tracking-steps">
+      <article class="step"><div class="step-icon">📝</div><div><h3>Order Received</h3><p>आपका ऑर्डर हमें मिल गया है।</p></div></article>
+      <article class="step"><div class="step-icon">📞</div><div><h3>Confirmed & Preparing</h3><p>दुकान से पुष्टि के बाद सामान तैयार किया जाएगा।</p></div></article>
+      <article class="step"><div class="step-icon">🛵</div><div><h3>Out for Delivery</h3><p>सामान डिलीवरी के लिए निकल चुका है।</p></div></article>
+    </section>
+    <div class="track-link">
+      <div><strong>Already placed an order?</strong><br><span>अपना ऑर्डर ट्रैक करें।</span></div>
+      <a href="track.html">Track Order | ऑर्डर ट्रैक करें →</a>
+    </div>
+
+    <h2 class="section-title">Payment Information | भुगतान की जानकारी</h2>
+    <section class="info-card">
+      <div class="info-icon">💳</div>
+      <div>
+        <h3>Payment Options | भुगतान के तरीके</h3>
+        <p>Checkout page पर दिखाए गए payment options में से चुनें। यदि किसी payment method या payment status को लेकर सवाल हो, तो order confirm करने से पहले Aaradhya Mart से संपर्क करें।</p>
+        <p class="muted-en">Choose from the payment options displayed at checkout. Please contact the shop before confirming your order if you have any questions about payment.</p>
       </div>
-    </div>
+    </section>
 
-    <h2 class="section-title">Delivery Charges</h2>
-    <div class="charge-table-wrap">
-    <table class="charge-table">
-      <thead>
-        <tr>
-          <th>Delivery Area</th>
-          <th>Delivery Charge</th>
-          <th>Delivery Timing</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Bongariya Bazar</td>
-          <td>Confirmed by the shop</td>
-          <td>Confirmed when the order is accepted</td>
-        </tr>
-        <tr>
-          <td>Nearby villages</td>
-          <td>Depends on the village</td>
-          <td>Confirmed when the order is accepted</td>
-        </tr>
-        <tr>
-          <td>Outside our local service area</td>
-          <td colspan="2">Delivery is not available</td>
-        </tr>
-      </tbody>
-    </table>
-    </div>
-
-    <div class="note-box">
-      <p><strong>Note:</strong> Delivery is handled by Aaradhya Mart. Charges depend on the delivery village and will be shared with you before your order is confirmed. The shop will also confirm the expected delivery time. We do not offer delivery outside Bongariya Bazar and our nearby local villages. For custom print (A-Print) orders, any delivery charge will be confirmed separately according to the order requirements.</p>
-    </div>
-
-    <h2 class="section-title">Our Delivery Area</h2>
-    <div class="area-list">
-      <h3>✅ Local Delivery Available</h3>
-      <ul>
-        <li>Bongariya Bazar</li>
-        <li>Nearby villages</li>
-      </ul>
-      <p style="margin:16px 0 0; color:#166534; font-size:14px; line-height:1.6;">Please share your village name and full address when placing an order. Our shop will confirm whether delivery is available and tell you the applicable delivery charge before confirming the order.</p>
-    </div>
-
-    <div class="delivery-help-card">
-      <div class="delivery-help-copy">
-        <span class="delivery-help-kicker">NEED DELIVERY HELP?</span>
-        <h3>Questions about delivery or charges?</h3>
-        <p>Send us your village name to confirm local delivery availability, applicable charges and expected delivery timing.</p>
+    <h2 class="section-title">Wrong / Damaged Item? | सामान में समस्या?</h2>
+    <section class="info-card">
+      <div class="info-icon">📦</div>
+      <div>
+        <h3>Contact the Shop | दुकान से संपर्क करें</h3>
+        <p>अगर आपको गलत, damaged या कोई सामान missing मिले, तो कृपया order details के साथ हमें जल्द WhatsApp या Call करें। सामान वापस भेजने या exchange करने से पहले दुकान से बात कर लें।</p>
+        <p class="muted-en">If an item is wrong, damaged, or missing, contact us promptly with your order details. Please speak to the shop before returning or exchanging any item.</p>
+        <p class="small-note">Return / Exchange की eligibility सामान की category और condition के अनुसार दुकान से confirm की जाएगी। Customized / Print items के लिए order देने से पहले details अच्छी तरह check करें।</p>
       </div>
-      <a class="delivery-whatsapp" href="https://wa.me/918931911428?text=Hello%20Aaradhya%20Mart%2C%20I%20have%20a%20question%20about%20delivery." target="_blank" rel="noopener">Chat on WhatsApp</a>
+    </section>
+
+    <h2 class="section-title">Delivery Area | हम कहाँ डिलीवरी करते हैं?</h2>
+    <section class="area">
+      <h3>✓ Local Delivery | हमारी लोकल डिलीवरी</h3>
+      <div class="area-tags"><span class="tag">बोंगरिया बाज़ार</span><span class="tag">आसपास के गाँव</span></div>
+      <p>Order करते समय अपने गाँव का नाम, पूरा पता और नज़दीकी पहचान (Landmark) ज़रूर लिखें। Delivery availability और timing दुकान से confirmation के बाद ही final मानी जाएगी।</p>
+    </section>
+
+    <section class="help">
+      <div><h2>Check Delivery in Your Village | अपने गाँव में डिलीवरी पूछें</h2><p>WhatsApp पर अपने गाँव का नाम और सामान की category भेजें। हम आपको delivery availability, charges और estimated time बता देंगे।</p></div>
+      <div class="help-actions"><a class="wa" href="https://wa.me/918931911428?text=Namaste%20Aaradhya%20Mart%2C%20mere%20gaon%20mein%20delivery%20available%20hai%3F%20Mera%20gaon%3A%20" target="_blank" rel="noopener">WhatsApp पर पूछें</a><a class="call-btn" href="tel:+918931911428">Call the Shop | कॉल करें</a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer" style="margin-top:0;">
+    <div class="footer-links" style="display:flex;justify-content:center;gap:20px;margin-bottom:15px;flex-wrap:wrap;">
+      <a href="index.html">Home | होम</a><a href="about.html">About Us | हमारे बारे में</a><a href="delivery-policy.html">Delivery Policy</a><a href="support.html">Support | सहायता</a>
     </div>
-
-
-  </div>
-
-
-  <footer class="site-footer" style="margin-top: 0;">
-    <div class="footer-links" style="display: flex; justify-content: center; gap: 20px; margin-bottom: 15px; flex-wrap: wrap;">
-      <a href="index.html">Home</a>
-      <a href="about.html">About Us</a>
-      <a href="delivery-policy.html">Delivery Policy</a>
-      <a href="support.html">Support</a>
-    </div>
-    <p>© 2026 Aaradhya Mart. All rights reserved.</p>
+    <p>© 2026 Aaradhya Mart. सभी अधिकार सुरक्षित।</p>
   </footer>
 </body>
 </html>
