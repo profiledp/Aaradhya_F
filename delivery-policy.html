@@ -123,64 +123,12 @@
     @media(max-width:520px){.header-actions{gap:6px}.language-switch,.header-wa{padding:9px 11px;font-size:13px}}
 
   
-    /* FIX: prevent How It Works and Order Tracking cards from collapsing */
-    .steps{
-      display:grid !important;
-      width:100%;
-      grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-      align-items:stretch;
-      justify-content:stretch;
-      gap:16px;
-    }
-    .steps > .step{
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:flex-start;
-      width:100%;
-      min-width:0;
-      max-width:none;
-      box-sizing:border-box;
-      text-align:center;
-      overflow-wrap:break-word;
-    }
-    .steps > .step > div:last-child{
-      width:100%;
-      min-width:0;
-      flex:1 1 auto;
-    }
-    .steps > .step h3,
-    .steps > .step p{
-      width:100%;
-      max-width:100%;
-      white-space:normal;
-      word-break:normal;
-      overflow-wrap:break-word;
-      hyphens:auto;
-    }
-    .steps > .step h3{font-size:16px;line-height:1.4}
-    .steps > .step p{font-size:14px;line-height:1.7}
-    @media(max-width:700px){
-      .steps{
-        grid-template-columns:minmax(0,1fr) !important;
-        gap:12px;
-      }
-      .steps > .step{
-        flex-direction:row;
-        align-items:center;
-        text-align:left;
-        gap:14px;
-        padding:16px;
-      }
-      .steps > .step .step-icon{
-        flex:0 0 54px;
-        width:54px;
-        height:54px;
-        margin:0;
-      }
-      .steps > .step > div:last-child{width:auto;flex:1 1 auto}
-      .steps > .step h3,.steps > .step p{width:auto}
-    }
+    .village-list{margin-top:16px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:16px}
+    .village-list h4{margin:0 0 12px;color:var(--navy);font-size:16px;line-height:1.5}
+    .village-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .village-chip{display:flex;align-items:center;min-height:40px;padding:9px 12px;border:1px solid #e5eaf0;border-radius:10px;background:#f8fafc;color:#26384d;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+    @media(max-width:650px){.village-list{padding:14px}.village-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.village-chip{font-size:13px;padding:9px 10px}}
+    @media(max-width:360px){.village-grid{grid-template-columns:1fr}}
 
   </style>
 </head>
@@ -271,6 +219,32 @@
       <div class="area-tags"><span class="tag">Bongariya Bazar</span><span class="tag">Nearby Villages</span></div>
       <p>Enter your village name, complete address and a nearby landmark when placing your order. Delivery availability and timing are subject to confirmation by the shop.</p>
     </section>
+    <section class="village-list" aria-label="Villages currently served">
+      <h4>Villages Currently Served</h4>
+      <div class="village-grid">
+        <span class="village-chip">Araji Fulyich</span>
+        <span class="village-chip">Phulaich</span>
+        <span class="village-chip">Manpur</span>
+        <span class="village-chip">Khajura</span>
+        <span class="village-chip">Rastipur</span>
+        <span class="village-chip">Hol Pur Rasti</span>
+        <span class="village-chip">Pithaupur</span>
+        <span class="village-chip">Basgaon</span>
+        <span class="village-chip">Deoraipur</span>
+        <span class="village-chip">Bhadavar</span>
+        <span class="village-chip">Raipurpatti</span>
+        <span class="village-chip">Raghunathpur</span>
+        <span class="village-chip">Devkali</span>
+        <span class="village-chip">Jhauwa</span>
+        <span class="village-chip">Birpur</span>
+        <span class="village-chip">टोडरपुर नहर पुलिया</span>
+        <span class="village-chip">Rasepur</span>
+        <span class="village-chip">Sarai Trilochan</span>
+        <span class="village-chip">Bongariya Bazar</span>
+      </div>
+      <p>Delivery availability, charges and estimated timing are confirmed by the shop when you place an order. Charges may vary by village.</p>
+    </section>
+
 
     <section class="help">
       <div><h2>Check Delivery in Your Village</h2><p>Send us your village name and product category on WhatsApp. We will confirm delivery availability, charges and estimated time.</p></div>
