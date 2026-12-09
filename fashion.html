@@ -455,6 +455,31 @@
     <a href="track.html" class="track-float-btn" aria-label="Track Order"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span>Track Order</span></a>
   </div>
 
+
+  <!-- Responsive app-style navigation: hidden on desktop, visible on mobile -->
+  <nav class="am-bottom-nav" aria-label="Mobile navigation">
+    <a href="index.html" class="am-bottom-nav__item">
+      <span class="am-bottom-nav__icon" aria-hidden="true">⌂</span>
+      <span class="am-bottom-nav__label">Home</span>
+    </a>
+    <a href="index.html#shops" class="am-bottom-nav__item">
+      <span class="am-bottom-nav__icon" aria-hidden="true">▦</span>
+      <span class="am-bottom-nav__label">Categories</span>
+    </a>
+    <a href="cart.html" class="am-bottom-nav__item">
+      <span class="am-bottom-nav__icon" aria-hidden="true">🛒<span class="am-bottom-nav__badge" id="amBottomCartCount" hidden>0</span></span>
+      <span class="am-bottom-nav__label">Cart</span>
+    </a>
+    <a href="my-orders.html" class="am-bottom-nav__item">
+      <span class="am-bottom-nav__icon" aria-hidden="true">▤</span>
+      <span class="am-bottom-nav__label">My Orders</span>
+    </a>
+    <a href="support.html" class="am-bottom-nav__item">
+      <span class="am-bottom-nav__icon" aria-hidden="true">☏</span>
+      <span class="am-bottom-nav__label">Support</span>
+    </a>
+  </nav>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -787,6 +812,32 @@ function stockBadgeHtml(p) {
       document.getElementById("dialogClose").onclick = () => document.getElementById("productDialog").close();
     });
   </script>
-<script src="bottom-nav.js" defer></script>
+
+  <script>
+    (function () {
+      function updateFashionBottomCartBadge() {
+        var badge = document.getElementById("amBottomCartCount");
+        if (!badge) return;
+        try {
+          var cart = JSON.parse(localStorage.getItem("aaradhyaMartCart") || "[]");
+          var count = Array.isArray(cart) ? cart.reduce(function (sum, item) {
+            return sum + (Number(item.qty) || 1);
+          }, 0) : 0;
+          badge.textContent = count > 99 ? "99+" : String(count);
+          badge.hidden = count < 1;
+        } catch (e) {
+          badge.hidden = true;
+        }
+      }
+      updateFashionBottomCartBadge();
+      window.addEventListener("storage", updateFashionBottomCartBadge);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) updateFashionBottomCartBadge();
+      });
+      window.addEventListener("pageshow", updateFashionBottomCartBadge);
+      setInterval(updateFashionBottomCartBadge, 1200);
+    })();
+  </script>
+
 </body>
 </html>
