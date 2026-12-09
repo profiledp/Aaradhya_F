@@ -1,669 +1,156 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your Cart | Aaradhya Mart</title>
   <link rel="stylesheet" href="style.css">
-
   <style>
-    .cart-page-wrap {
-      max-width: 800px;
-      margin: 40px auto;
-      padding: 0 20px;
-    }
-
-    .cart-page-title {
-      font: normal 28px Georgia, serif;
-      color: var(--navy);
-      margin-bottom: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .clear-cart-btn {
-      background: #fee2e2;
-      color: #ef4444;
-      border: 1px solid #fca5a5;
-      padding: 8px 15px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .cart-item {
-      display: flex;
-      gap: 20px;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 15px;
-      margin-bottom: 15px;
-      align-items: center;
-    }
-
-    .cart-item-img {
-      width: 90px;
-      height: 90px;
-      object-fit: contain;
-      border-radius: 8px;
-      border: 1px solid #f0f0f0;
-      padding: 5px;
-      background: #fff;
-    }
-
-    .cart-item-details { flex: 1; min-width: 0; }
-
-    .cart-item-details h4 {
-      margin: 0 0 5px;
-      font-family: Georgia, serif;
-      font-size: 18px;
-      color: var(--navy);
-    }
-
-    .cart-item-details p {
-      margin: 0 0 5px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .cart-item-price {
-      font-weight: bold;
-      font-size: 16px;
-      color: var(--navy);
-    }
-
-    .cart-item-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
-    .qty-box {
-      display: flex;
-      align-items: center;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .qty-box input {
-      width: 55px;
-      text-align: center;
-      border: none;
-      outline: none;
-      padding: 8px 0;
-      font-size: 14px;
-      font-weight: bold;
-    }
-
-    .btn-remove {
-      background: none;
-      border: none;
-      color: #ef4444;
-      font-size: 12px;
-      cursor: pointer;
-      text-decoration: underline;
-      padding: 0;
-    }
-
-    .cart-summary {
-      background: var(--cream);
-      padding: 25px;
-      border-radius: 12px;
-      margin-top: 30px;
-      text-align: right;
-      border: 1px solid var(--line);
-    }
-
-    .cart-summary-total {
-      font-size: 24px;
-      font-weight: bold;
-      color: var(--navy);
-      margin-bottom: 15px;
-    }
-
-    .empty-cart-msg {
-      text-align: center;
-      padding: 50px 20px;
-    }
-
-    .empty-cart-msg h3 {
-      color: var(--muted);
-      font-size: 20px;
-      margin-bottom: 20px;
-    }
-
-    /* Mobile cart layout */
+    .clear-cart-btn { background: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; padding: 8px 15px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    .clear-cart-btn:hover { background: #fecaca; }
+    .cart-page-wrap { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .cart-page-title { font: normal 28px Georgia, serif; color: var(--navy); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .cart-item { display: flex; gap: 20px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 15px; margin-bottom: 15px; align-items: center; }
+    .cart-item-img { width: 90px; height: 90px; object-fit: contain; border-radius: 8px; border: 1px solid #f0f0f0; padding: 5px; background: #fff; }
+    .cart-item-details { flex: 1; }
+    .cart-item-details h4 { margin: 0 0 5px; font-family: Georgia, serif; font-size: 18px; color: var(--navy); }
+    .cart-item-details p { margin: 0 0 5px; font-size: 12px; color: var(--muted); }
+    .cart-item-price { font-weight: bold; font-size: 16px; color: var(--navy); }
+    .cart-item-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .qty-box { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    .qty-box input { width: 40px; text-align: center; border: none; outline: none; padding: 8px 0; font-size: 14px; font-weight: bold; }
+    .btn-remove { background: none; border: none; color: #ef4444; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
+    .cart-summary { background: var(--cream); padding: 25px; border-radius: 12px; margin-top: 30px; text-align: right; border: 1px solid var(--line); }
+    .cart-summary-total { font-size: 24px; font-weight: bold; color: var(--navy); margin-bottom: 15px; }
+    .empty-cart-msg { text-align: center; padding: 50px 20px; }
+    .empty-cart-msg h3 { color: var(--muted); font-size: 20px; margin-bottom: 20px; }
     @media (max-width: 650px) {
-      .cart-page-wrap {
-        margin: 22px auto;
-        padding: 0 14px;
-      }
-
-      .cart-item {
-        flex-direction: row;
-        align-items: center;
-        gap: 12px;
-        padding: 12px;
-      }
-
-      .cart-item-img {
-        width: 76px;
-        height: 76px;
-        flex-shrink: 0;
-      }
-
-      .cart-item-details h4 { font-size: 15px; }
-
-      .cart-item-actions {
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 8px;
-      }
-
+      .cart-item { flex-direction: column; align-items: flex-start; position: relative; }
+      .cart-item-img { width: 80px; height: 80px; }
+      .cart-item-actions { width: 100%; flex-direction: row; justify-content: space-between; align-items: center; margin-top: 10px; }
       .cart-page-title { font-size: 24px; }
-      .cart-summary { padding: 18px; }
-    }
-
-    /* Bottom navigation */
-    .am-bottom-nav { display: none; }
-
-    @media (max-width: 768px) {
-      body {
-        padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
-      }
-
-      .am-bottom-nav {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 20000;
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        min-height: 66px;
-        padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px));
-        background: #fff;
-        border-top: 1px solid #e5eaf0;
-        box-shadow: 0 -5px 22px rgba(16,36,59,.10);
-        box-sizing: border-box;
-      }
-
-      .am-bottom-nav__item {
-        display: flex;
-        min-width: 0;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        color: #7b8490;
-        text-decoration: none;
-        border-radius: 10px;
-      }
-
-      .am-bottom-nav__item.is-active {
-        color: #10243b;
-      }
-
-      .am-bottom-nav__icon {
-        position: relative;
-        display: grid;
-        place-items: center;
-        min-width: 26px;
-        height: 27px;
-        font-size: 22px;
-        line-height: 1;
-      }
-
-      .am-bottom-nav__label {
-        font-size: 10px;
-        line-height: 1.2;
-        font-weight: 650;
-        white-space: nowrap;
-      }
-
-      .am-bottom-nav__item.is-active .am-bottom-nav__label {
-        font-weight: 800;
-      }
-
-      .am-bottom-nav__badge {
-        position: absolute;
-        top: -6px;
-        right: -10px;
-        min-width: 16px;
-        height: 16px;
-        padding: 0 3px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 1.5px solid #fff;
-        border-radius: 999px;
-        background: #c5a36b;
-        color: #10243b;
-        font-size: 9px;
-        font-weight: 800;
-      }
     }
   </style>
 </head>
-
 <body>
-
-  <!-- HEADER -->
   <header class="site-header">
-    <a class="brand" href="index.html">
-      <span class="brand-mark">AM</span>
-      <span>
-        <strong>AARADHYA MART</strong>
-        <small>SHOPPING CART</small>
-      </span>
-    </a>
-
-    <a href="index.html" class="header-wa"
-       style="background:#fff;color:var(--navy);border:1px solid var(--navy);">
-      ← Continue Shopping
-    </a>
+    <a class="brand" href="index.html"><span class="brand-mark">AM</span><span><strong>AARADHYA MART</strong><small>SHOPPING CART</small></span></a>
+    <a href="index.html" class="header-wa" style="background:#fff; color:var(--navy); border:1px solid var(--navy);">← Continue Shopping</a>
   </header>
 
-  <!-- CART CONTENT -->
   <main class="cart-page-wrap">
-
     <div class="cart-page-title">
       <span>Shopping Cart</span>
-      <button id="clearCartBtn" class="clear-cart-btn" style="display:none;">
-        Clear Cart 🗑️
-      </button>
+      <button id="clearCartBtn" class="clear-cart-btn" style="display:none;">Clear Cart 🗑️</button>
     </div>
-
-    <div id="loadingCart"
-         style="text-align:center;padding:20px;font-weight:bold;color:var(--muted);">
-      Loading your items...
-    </div>
-
+    
+    <div id="loadingCart" style="text-align:center; padding: 20px; font-weight:bold; color: var(--muted);">Loading your items...</div>
     <div id="cartItemsList"></div>
-
+    
     <div class="cart-summary" id="cartSummary" style="display:none;">
-      <div class="cart-summary-total">
-        Total: ₹<span id="cartTotal">0</span>
-      </div>
-
-      <button class="button-navy"
-              onclick="proceedToCheckout()"
-              style="width:100%;max-width:300px;padding:15px;border-radius:8px;cursor:pointer;border:none;font-size:14px;font-weight:bold;">
-        PROCEED TO CHECKOUT ↗
-      </button>
+      <div class="cart-summary-total">Total: ₹<span id="cartTotal">0</span></div>
+      <button class="button-navy" onclick="proceedToCheckout()" style="width:100%; max-width:300px; padding:15px; border-radius:8px; cursor:pointer; border:none; font-size:14px; font-weight:bold;">PROCEED TO CHECKOUT ↗</button>
     </div>
-
+    
     <div id="emptyCart" class="empty-cart-msg" style="display:none;">
       <h3>Your cart is empty.</h3>
-      <a href="index.html" class="button-navy"
-         style="display:inline-block;padding:12px 25px;border-radius:6px;text-decoration:none;">
-        Start Shopping
-      </a>
+      <a href="index.html" class="button-navy" style="display:inline-block; padding:12px 25px; border-radius:6px; text-decoration:none;">Start Shopping</a>
     </div>
-
   </main>
 
-  <!-- CLEAR CART MODAL -->
-  <div class="custom-modal-overlay" id="clearCartModal"
-       style="position:fixed;inset:0;background:rgba(16,36,59,0.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:10000;opacity:0;visibility:hidden;transition:0.3s;">
-
-    <div style="background:#fff;padding:30px;border-radius:12px;width:90%;max-width:400px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
-
-      <div style="font-size:40px;margin-bottom:15px;">🗑️</div>
-
-      <h3 style="font-family:Georgia;color:var(--navy);margin-top:0;">
-        Clear Cart?
-      </h3>
-
-      <p style="color:#777;font-size:14px;margin-bottom:25px;">
-        Are you sure you want to remove all items?
-      </p>
-
-      <div style="display:flex;gap:10px;">
-        <button onclick="closeClearModal()"
-                style="flex:1;padding:12px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-weight:bold;">
-          Cancel
-        </button>
-
-        <button onclick="confirmClearCart()"
-                style="flex:1;padding:12px;border:none;background:#ef4444;color:#fff;border-radius:6px;cursor:pointer;font-weight:bold;">
-          Yes, Clear
-        </button>
+  <div class="custom-modal-overlay" id="clearCartModal" style="position:fixed; inset:0; background:rgba(16,36,59,0.6); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:10000; opacity:0; visibility:hidden; transition:0.3s;">
+    <div style="background:#fff; padding:30px; border-radius:12px; width:90%; max-width:400px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+      <div style="font-size:40px; margin-bottom:15px;">🗑️</div>
+      <h3 style="font-family:Georgia; color:var(--navy); margin-top:0;">Clear Cart?</h3>
+      <p style="color:#777; font-size:14px; margin-bottom:25px;">Are you sure you want to remove all items?</p>
+      <div style="display:flex; gap:10px;">
+        <button onclick="closeClearModal()" style="flex:1; padding:12px; border:1px solid #ccc; background:#fff; border-radius:6px; cursor:pointer; font-weight:bold;">Cancel</button>
+        <button onclick="confirmClearCart()" style="flex:1; padding:12px; border:none; background:#ef4444; color:#fff; border-radius:6px; cursor:pointer; font-weight:bold;">Yes, Clear</button>
       </div>
     </div>
   </div>
 
-  <!-- MOBILE BOTTOM NAVIGATION -->
-  <nav class="am-bottom-nav" aria-label="Mobile navigation">
-
-    <a href="index.html" class="am-bottom-nav__item">
-      <span class="am-bottom-nav__icon">⌂</span>
-      <span class="am-bottom-nav__label">Home</span>
-    </a>
-
-    <a href="fashion.html" class="am-bottom-nav__item">
-      <span class="am-bottom-nav__icon">▦</span>
-      <span class="am-bottom-nav__label">Categories</span>
-    </a>
-
-    <a href="cart.html" class="am-bottom-nav__item is-active">
-      <span class="am-bottom-nav__icon">
-        🛒
-        <span class="am-bottom-nav__badge" id="bottomCartCount">0</span>
-      </span>
-      <span class="am-bottom-nav__label">Cart</span>
-    </a>
-
-    <a href="my-orders.html" class="am-bottom-nav__item">
-      <span class="am-bottom-nav__icon">▤</span>
-      <span class="am-bottom-nav__label">My Orders</span>
-    </a>
-
-    <a href="support.html" class="am-bottom-nav__item">
-      <span class="am-bottom-nav__icon">☏</span>
-      <span class="am-bottom-nav__label">Support</span>
-    </a>
-
-  </nav>
-
-  <!-- FIREBASE + CART SCRIPT -->
   <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    import { initializeApp }
-      from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-
-    import {
-      getFirestore,
-      collection,
-      getDocs
-    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y",
-      authDomain: "aaradhya-mart.firebaseapp.com",
-      projectId: "aaradhya-mart",
-      storageBucket: "aaradhya-mart.firebasestorage.app",
-      messagingSenderId: "146782544824",
-      appId: "1:146782544824:web:d605e1971d3480fab1654d"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    let allProducts = [];
-    let cartData = [];
-
-    const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
-
-    function updateBottomCartCount() {
-      try {
-        const cart = JSON.parse(
-          localStorage.getItem("aaradhyaMartCart") || "[]"
-        );
-
-        const count = cart.reduce(
-          (sum, item) => sum + (Number(item.qty) || 1),
-          0
-        );
-
-        const badge = document.getElementById("bottomCartCount");
-
-        if (badge) {
-          badge.textContent = count > 99 ? "99+" : count;
-          badge.style.display = count > 0 ? "inline-flex" : "none";
-        }
-      } catch (error) {
-        console.error("Cart badge error:", error);
-      }
-    }
+    const firebaseConfig = { apiKey: "AIzaSyAffhI69b-piezGsdI5E1lUVcNj9nobG8Y", authDomain: "aaradhya-mart.firebaseapp.com", projectId: "aaradhya-mart", storageBucket: "aaradhya-mart.firebasestorage.app", messagingSenderId: "146782544824", appId: "1:146782544824:web:d605e1971d3480fab1654d" };
+    const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+    let allProducts = []; let cartData = [];
 
     async function initCart() {
       try {
-        const savedCart = localStorage.getItem("aaradhyaMartCart");
-        cartData = savedCart ? JSON.parse(savedCart) : [];
-
-        if (!Array.isArray(cartData)) cartData = [];
-
+        const savedCart = localStorage.getItem("aaradhyaMartCart"); cartData = savedCart ? JSON.parse(savedCart) : [];
         const querySnapshot = await getDocs(collection(db, "products"));
-
-        allProducts = [];
-
-        querySnapshot.forEach((doc) => {
-          allProducts.push({
-            id: doc.id,
-            ...doc.data()
-          });
-        });
-
+        allProducts = []; querySnapshot.forEach((doc) => { allProducts.push({ id: doc.id, ...doc.data() }); });
+        
         const initialLength = cartData.length;
-
-        cartData = cartData.filter(item =>
-          allProducts.some(p => String(p.id) === String(item.id))
-        );
-
-        if (cartData.length !== initialLength) {
-          saveCart();
-        }
-
+        cartData = cartData.filter(item => allProducts.some(p => String(p.id) === String(item.id)));
+        if(cartData.length !== initialLength) localStorage.setItem("aaradhyaMartCart", JSON.stringify(cartData));
+        
         renderCart();
-
       } catch (error) {
-        console.error("Cart loading error:", error);
-
-        document.getElementById("loadingCart").innerHTML =
-          "<span style='color:red'>Error loading cart. Please refresh.</span>";
+        document.getElementById("loadingCart").innerHTML = "<span style='color:red'>Error loading cart.</span>";
       }
-    }
-
-    function saveCart() {
-      localStorage.setItem(
-        "aaradhyaMartCart",
-        JSON.stringify(cartData)
-      );
-
-      updateBottomCartCount();
     }
 
     function renderCart() {
       document.getElementById("loadingCart").style.display = "none";
-
-      const container = document.getElementById("cartItemsList");
-      const summary = document.getElementById("cartSummary");
-      const empty = document.getElementById("emptyCart");
-      const clearBtn = document.getElementById("clearCartBtn");
-
-      if (cartData.length === 0) {
-        container.innerHTML = "";
-        summary.style.display = "none";
-        empty.style.display = "block";
-        clearBtn.style.display = "none";
-        document.getElementById("cartTotal").textContent = "0";
-        updateBottomCartCount();
-        return;
-      }
-
-      empty.style.display = "none";
-      summary.style.display = "block";
-      clearBtn.style.display = "block";
-
-      let total = 0;
-      let html = "";
+      const container = document.getElementById("cartItemsList"); const summary = document.getElementById("cartSummary");
+      const empty = document.getElementById("emptyCart"); const clearBtn = document.getElementById("clearCartBtn");
+      
+      if (cartData.length === 0) { container.innerHTML = ""; summary.style.display = "none"; empty.style.display = "block"; clearBtn.style.display = "none"; return; }
+      
+      empty.style.display = "none"; summary.style.display = "block"; clearBtn.style.display = "block";
+      let total = 0; let html = "";
 
       cartData.forEach((item, index) => {
-        const p = allProducts.find(
-          x => String(x.id) === String(item.id)
-        );
-
-        if (!p) return;
-
-        const priceToUse = Number(item.price || p.price || 0);
-        const qty = Math.max(1, Number(item.qty) || 1);
-        const itemTotal = priceToUse * qty;
-
+        const p = allProducts.find(x => String(x.id) === String(item.id)); if (!p) return;
+        const priceToUse = item.price || p.price; // Use calculated price if exists
+        const itemTotal = Number(priceToUse) * Number(item.qty || 1); 
         total += itemTotal;
-
-        const firstImg = p.image
-          ? p.image.split(",")[0].trim()
-          : "https://placehold.co/100";
+        const firstImg = p.image ? p.image.split(',')[0].trim() : 'https://placehold.co/100';
 
         html += `
           <div class="cart-item">
-
-            <img
-              src="${escapeHTML(firstImg)}"
-              class="cart-item-img"
-              alt="${escapeHTML(p.name)}"
-            >
-
+            <img src="${firstImg}" class="cart-item-img" alt="${p.name}">
             <div class="cart-item-details">
-              <h4>${escapeHTML(p.name)}</h4>
-
-              <p>
-                Size: ${escapeHTML(item.size || "N/A")}
-                | Colour: ${escapeHTML(item.color || "Standard")}
-              </p>
-
-              <p>Store: ${escapeHTML(p.store || "Aaradhya Mart")}</p>
-
-              <div class="cart-item-price">
-                ₹${priceToUse.toLocaleString("en-IN")}
-              </div>
+              <h4>${p.name}</h4>
+              <p>Size: ${item.size} | Colour: ${item.color || 'Standard'}</p>
+              <p>Store: ${p.store}</p>
+              <div class="cart-item-price">₹${priceToUse}</div>
             </div>
-
             <div class="cart-item-actions">
-
-              <button
-                class="btn-remove"
-                onclick="removeFromCart(${index})"
-              >
-                Remove
-              </button>
-
-              <div class="qty-box">
-                <input
-                  type="number"
-                  value="${qty}"
-                  min="1"
-                  max="${Math.max(1, Number(p.stock) || 999)}"
-                  onchange="updateQty(${index}, this.value)"
-                  aria-label="Quantity"
-                >
-              </div>
-
+              <button class="btn-remove" onclick="removeFromCart(${index})">Remove</button>
+              <div class="qty-box"><input type="number" value="${item.qty}" min="1" max="${p.stock}" onchange="updateQty(${index}, this.value)"></div>
             </div>
-          </div>
-        `;
+          </div>`;
       });
-
       container.innerHTML = html;
-
-      document.getElementById("cartTotal").textContent =
-        total.toLocaleString("en-IN");
-
-      updateBottomCartCount();
+      document.getElementById("cartTotal").textContent = total.toLocaleString("en-IN");
     }
 
     window.updateQty = function(index, newQty) {
-      let qty = parseInt(newQty, 10);
-
-      if (isNaN(qty) || qty < 1) qty = 1;
-
-      const item = cartData[index];
-      if (!item) return;
-
-      const p = allProducts.find(
-        x => String(x.id) === String(item.id)
-      );
-
-      if (!p) return;
-
-      const stock = Number(p.stock);
-
-      if (Number.isFinite(stock) && stock >= 0 && qty > stock) {
-        showToast("Only " + stock + " items available!");
-
-        qty = stock;
-
-        if (qty < 1) {
-          removeFromCart(index);
-          return;
-        }
-      }
-
-      cartData[index].qty = qty;
-
-      saveCart();
-      renderCart();
-    };
-
-    window.removeFromCart = function(index) {
-      cartData.splice(index, 1);
-      saveCart();
-      renderCart();
-    };
-
-    window.proceedToCheckout = function() {
-      if (cartData.length > 0) {
-        window.location.href = "checkout.html";
-      }
-    };
-
-    document.getElementById("clearCartBtn").onclick = () => {
-      const modal = document.getElementById("clearCartModal");
-      modal.style.opacity = "1";
-      modal.style.visibility = "visible";
-    };
-
-    window.closeClearModal = function() {
-      const modal = document.getElementById("clearCartModal");
-      modal.style.opacity = "0";
-      modal.style.visibility = "hidden";
-    };
-
-    window.confirmClearCart = function() {
-      localStorage.removeItem("aaradhyaMartCart");
-      cartData = [];
-      renderCart();
-      closeClearModal();
-    };
-
-    function showToast(msg) {
-      let t = document.querySelector(".toast-notification");
-
-      if (t) t.remove();
-
-      const toast = document.createElement("div");
-      toast.className = "toast-notification";
-      toast.textContent = "⚠️ " + msg;
-
-      document.body.appendChild(toast);
-
-      setTimeout(() => toast.classList.add("show"), 10);
-
-      setTimeout(() => {
-        toast.classList.remove("show");
-        setTimeout(() => toast.remove(), 400);
-      }, 3000);
+      let qty = parseInt(newQty); if (isNaN(qty) || qty < 1) qty = 1;
+      const p = allProducts.find(x => String(x.id) === String(cartData[index].id));
+      if (qty > Number(p.stock)) { showToast("Only "+p.stock+" items available!"); qty = p.stock; }
+      cartData[index].qty = qty; localStorage.setItem("aaradhyaMartCart", JSON.stringify(cartData)); renderCart();
     }
 
-    updateBottomCartCount();
+    window.removeFromCart = function(index) { cartData.splice(index, 1); localStorage.setItem("aaradhyaMartCart", JSON.stringify(cartData)); renderCart(); }
+    window.proceedToCheckout = function() { if(cartData.length > 0) window.location.href = "checkout.html"; }
+
+    document.getElementById("clearCartBtn").onclick = () => { document.getElementById("clearCartModal").style.opacity = "1"; document.getElementById("clearCartModal").style.visibility = "visible"; };
+    window.closeClearModal = function() { document.getElementById("clearCartModal").style.opacity = "0"; document.getElementById("clearCartModal").style.visibility = "hidden"; }
+    window.confirmClearCart = function() { localStorage.removeItem("aaradhyaMartCart"); cartData = []; renderCart(); closeClearModal(); }
+
+    function showToast(msg) {
+      let t = document.querySelector('.toast-notification'); if(t) t.remove();
+      const toast = document.createElement('div'); toast.className='toast-notification'; toast.innerHTML = `<span class="toast-icon">⚠️</span> ${msg}`;
+      document.body.appendChild(toast); setTimeout(()=>toast.classList.add('show'),10);
+      setTimeout(()=>{toast.classList.remove('show'); setTimeout(()=>toast.remove(),400);},3000);
+    }
 
     document.addEventListener("DOMContentLoaded", initCart);
-
   </script>
-
 </body>
 </html>
