@@ -134,6 +134,215 @@
     .kirana-floating-actions .track-float-btn span { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important; white-space:nowrap !important; border:0 !important; }
     @media(max-width:640px){ .kirana-floating-actions { right:10px !important; bottom:10px !important; gap:6px !important; padding:5px !important; } .kirana-floating-actions .global-cart-btn { height:40px !important; padding:0 12px !important; gap:6px !important; } .kirana-floating-actions .whatsapp-float-btn, .kirana-floating-actions .track-float-btn { width:40px !important; height:40px !important; min-width:40px !important; } }
 
+  
+    /* =========================================================
+       AARADHYA KIRANA — PREMIUM GROCERY STOREFRONT
+       Scoped overrides; product/Firebase/cart/order logic untouched.
+       ========================================================= */
+    body { background:#fbfaf7; }
+    .site-header {
+      position:sticky;top:0;z-index:1000;min-height:76px;
+      padding:0 clamp(18px,5.5vw,88px);
+      background:rgba(255,255,255,.97);
+      border-bottom:1px solid #e8e8df;
+      backdrop-filter:blur(14px);
+      box-shadow:0 3px 18px rgba(23,61,50,.035);
+    }
+    .site-header .brand-mark {
+      width:42px;height:42px;border-radius:3px;
+      background:#173d32;color:#e0c17b;border:1px solid #c7a85f;
+      display:grid;place-items:center;font:normal 18px Georgia,serif;
+    }
+    .site-header .brand strong { color:#173d32;letter-spacing:1.3px;font-size:15px; }
+    .site-header .brand small { letter-spacing:2px;font-size:8px; }
+    .header-support-btn { border-radius:3px; }
+    .header-wa { border-radius:3px!important; }
+
+    .shop-section {
+      width:min(1600px,100%);max-width:1600px;margin:0 auto;
+      padding:28px clamp(18px,5.5vw,88px) 105px!important;
+      box-sizing:border-box;
+    }
+    .kirana-premium-hero {
+      display:grid;grid-template-columns:1.2fr .8fr;
+      position:relative;isolation:isolate;overflow:hidden;
+      min-height:270px;margin:0 0 38px;padding:clamp(28px,4vw,52px);
+      color:#fff;background:linear-gradient(115deg,#173d32 0%,#205343 58%,#2c6551 100%);
+      border-radius:4px;
+    }
+    .kirana-premium-hero:before {
+      content:"";position:absolute;inset:0;z-index:-1;
+      background:radial-gradient(circle at 78% 42%,rgba(224,193,123,.2),transparent 34%),
+                 linear-gradient(90deg,rgba(8,28,22,.05),rgba(8,28,22,.2));
+    }
+    .kirana-hero-copy { align-self:center;max-width:650px;z-index:1; }
+    .kirana-hero-kicker { color:#e0c17b;font-size:9px;letter-spacing:3px;font-weight:800; }
+    .kirana-hero-copy h1 {
+      margin:14px 0 11px;color:#fff;
+      font:normal clamp(35px,4.5vw,58px)/1.05 Georgia,serif;letter-spacing:-1px;
+    }
+    .kirana-hero-copy h1 em { color:#e0c17b;font-weight:normal; }
+    .kirana-hero-copy p { max-width:490px;margin:0;color:#e3ece7;font-size:13px;line-height:1.8; }
+    .kirana-hero-cta {
+      display:inline-flex;align-items:center;gap:25px;margin-top:21px;
+      padding:13px 18px;background:#e0c17b;color:#173d32;
+      border:1px solid #e0c17b;text-decoration:none;
+      font-size:10px;font-weight:800;letter-spacing:1px;transition:.22s ease;
+    }
+    .kirana-hero-cta:hover { background:#fff;border-color:#fff;transform:translateY(-2px); }
+    .kirana-hero-cta span { font-size:17px;line-height:10px; }
+    .kirana-hero-note { margin-top:15px;color:#e4eee8;font-size:10px;line-height:1.6; }
+    .kirana-hero-note span { color:#e0c17b;margin-right:5px; }
+    .kirana-hero-art { position:relative;display:grid;place-items:center;min-height:180px;overflow:hidden; }
+    .kirana-hero-ring {
+      position:absolute;aspect-ratio:1;border:1px solid rgba(224,193,123,.55);border-radius:50%;
+    }
+    .kirana-ring-one { width:min(24vw,270px);box-shadow:0 0 0 20px rgba(224,193,123,.04),0 0 0 44px rgba(224,193,123,.025); }
+    .kirana-ring-two { width:min(17vw,190px);border-style:dashed;opacity:.65; }
+    .kirana-hero-bag { font-size:clamp(75px,9vw,112px);filter:drop-shadow(0 14px 20px rgba(0,0,0,.2)); }
+    .kirana-hero-art-label { position:absolute;bottom:7px;right:0;color:#e0c17b;font-size:8px;letter-spacing:3px; }
+
+    .shop-heading-row { align-items:end;gap:12px;margin:0 0 18px!important; }
+    .shop-heading-row .eyebrow { color:#9a8351;font-size:9px;letter-spacing:2.5px;font-weight:800; }
+    .shop-heading-row h2 { color:#173d32;font:normal clamp(27px,3vw,36px)/1.15 Georgia,serif!important; }
+    .product-count-label { color:#737b75;font-size:11px; }
+    .product-count-label strong { color:#173d32; }
+    .shop-controls { gap:10px!important;margin-bottom:17px!important; }
+    .search-field {
+      height:48px;border:1px solid #e5e2d9;border-radius:3px;
+      background:#fff;box-shadow:0 1px 5px rgba(23,61,50,.035);
+    }
+    .search-field:focus-within { border-color:#b9a16c;box-shadow:0 0 0 3px rgba(185,161,108,.12); }
+    .search-field input { color:#263b32;font-size:13px; }
+    .shop-controls select {
+      height:48px;min-width:170px;border:1px solid #e5e2d9;
+      border-radius:3px;background:#fff;color:#263b32;font-size:12px;
+    }
+    .category-nav {
+      gap:9px!important;margin-bottom:18px!important;padding-bottom:17px!important;
+      border-bottom:1px solid #e9e5dc;
+    }
+    .cat-nav-btn {
+      padding:10px 17px!important;border-radius:3px!important;
+      background:#fff!important;border:1px solid #e5e2d9!important;
+      color:#365247!important;font-size:10px!important;
+      letter-spacing:.4px;text-transform:uppercase;
+    }
+    .cat-nav-btn.active {
+      background:#173d32!important;border-color:#173d32!important;
+      color:#fff!important;box-shadow:0 4px 12px rgba(23,61,50,.15)!important;
+    }
+    .cat-nav-btn.active small { color:#173d32!important;background:#e0c17b!important; }
+    .shop-trust-row {
+      display:flex;justify-content:flex-start;gap:clamp(12px,2.5vw,32px);
+      flex-wrap:wrap;padding:14px 17px;margin:0 0 23px!important;
+      border:1px solid #e6e7d9;border-radius:3px;
+      background:#f1f4eb;color:#52645a;font-size:10px;
+    }
+    .shop-trust-row span { display:flex;align-items:center;gap:8px; }
+    .shop-trust-row b { color:#a78a4f;font:normal 11px Georgia,serif; }
+
+    .product-grid {
+      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+      gap:19px 15px!important;align-items:stretch;width:100%;
+    }
+    .product-card {
+      min-width:0;padding:10px!important;border:1px solid #e9e7df!important;
+      border-radius:4px!important;background:#fff!important;
+      box-shadow:0 2px 9px rgba(23,61,50,.035)!important;
+      transition:transform .23s ease,box-shadow .23s ease,border-color .23s ease!important;
+    }
+    .product-card:hover {
+      transform:translateY(-4px)!important;border-color:#bca56e!important;
+      box-shadow:0 13px 26px rgba(23,61,50,.09)!important;
+    }
+    .product-image-wrap {
+      aspect-ratio:1/1!important;margin-bottom:12px!important;border-radius:3px!important;
+      background:linear-gradient(180deg,#f7f7f2,#f0f1eb)!important;
+    }
+    .product-image-wrap img { object-fit:contain!important;padding:9px!important;transition:transform .4s ease!important; }
+    .product-card:hover .product-image-wrap img { transform:scale(1.045); }
+    .quick-view-overlay { background:rgba(23,61,50,.75)!important;font-size:10px!important;letter-spacing:1px; }
+    .product-tag { border-radius:2px!important;letter-spacing:.4px;font-size:8px!important; }
+    .product-info { padding:0 2px 2px!important; }
+    .product-category { color:#9b875d!important;font-size:9px!important;letter-spacing:1px!important;font-weight:800; }
+    .product-info h3,.product-card h3 {
+      color:#203b30!important;font-size:13px!important;line-height:1.45!important;
+      min-height:37px;margin:6px 0 10px!important;
+    }
+    .price-row { gap:6px;margin:0 0 10px; }
+    .price-display { color:#173d32!important;font-size:17px!important;font-weight:800; }
+    .unit-pill {
+      max-width:100%;border:1px solid #e5e4dc!important;border-radius:2px!important;
+      background:#fff!important;color:#365247!important;font-size:10px!important;padding:6px!important;
+    }
+    .product-actions-modern { gap:7px!important;margin-top:11px!important; }
+    .btn-add-cart,.btn-buy-now {
+      min-height:37px;padding:8px 5px!important;border-radius:2px!important;
+      font-size:9px!important;letter-spacing:.2px!important;
+    }
+    .btn-add-cart { background:#fff!important;color:#173d32!important;border:1px solid #cfd9d1!important; }
+    .btn-add-cart:hover { background:#f1f4eb!important;border-color:#9eb6a7!important; }
+    .btn-buy-now { background:#173d32!important;color:#fff!important;border:1px solid #173d32!important; }
+    .btn-buy-now:hover { background:#285a49!important; }
+    .coming-soon-card {
+      border:1px dashed #c5b88e!important;border-radius:4px!important;
+      background:#f7f6ef!important;min-height:100%!important;
+    }
+    .coming-soon-card a { background:#173d32!important;border-radius:2px!important; }
+
+    @media(min-width:1500px) {
+      .shop-section { max-width:1600px; }
+      .product-grid { grid-template-columns:repeat(5,minmax(0,1fr))!important; }
+    }
+    @media(max-width:1200px) {
+      .shop-section { max-width:100%; }
+      .product-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important; }
+      .shop-section { padding-left:4%!important;padding-right:4%!important; }
+    }
+    @media(max-width:900px) {
+      .product-grid { grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important; }
+      .kirana-premium-hero { min-height:240px; }
+    }
+    @media(max-width:640px) {
+      .site-header { min-height:65px;height:auto!important;padding:10px 4%!important; }
+      .site-header .brand-mark { width:36px;height:36px; }
+      .site-header .brand strong { font-size:12px; }
+      .header-support-btn,.header-wa { padding:9px 10px!important;font-size:9px!important; }
+      .shop-section { padding:16px 4% 100px!important; }
+      .kirana-premium-hero { grid-template-columns:1fr;min-height:0;margin-bottom:27px;padding:28px 21px 22px; }
+      .kirana-hero-copy h1 { font-size:40px; }
+      .kirana-hero-copy p { max-width:330px;font-size:12px; }
+      .kirana-hero-art { position:absolute;right:-24px;bottom:-15px;width:135px;height:135px;min-height:0;opacity:.23;pointer-events:none; }
+      .kirana-ring-one { width:120px; }.kirana-ring-two { width:85px; }
+      .kirana-hero-bag { font-size:78px; }.kirana-hero-art-label { display:none; }
+      .shop-heading-row { align-items:flex-end;margin-bottom:13px!important; }
+      .shop-heading-row h2 { font-size:28px!important; }
+      .shop-controls { flex-direction:column;gap:8px!important; }
+      .shop-controls select { width:100%; }
+      .category-nav { flex-wrap:nowrap;overflow-x:auto;gap:7px!important;padding-bottom:13px!important; }
+      .cat-nav-btn { flex:0 0 auto;padding:9px 13px!important;font-size:9px!important; }
+      .shop-trust-row { gap:10px 14px;padding:12px;font-size:9px; }
+      .product-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px 9px!important; }
+      .product-card { padding:7px!important; }
+      .product-image-wrap { aspect-ratio:1/1!important;margin-bottom:9px!important; }
+      .product-info h3,.product-card h3 { font-size:11px!important;min-height:33px;margin:5px 0 7px!important; }
+      .price-display { font-size:15px!important; }
+      .unit-pill { max-width:65px;font-size:9px!important;padding:4px!important; }
+      .btn-add-cart,.btn-buy-now { min-height:35px;font-size:9px!important;padding:7px 2px!important; }
+      .coming-soon-card { grid-column:1/-1!important;min-height:180px!important; }
+    }
+    @media(max-width:370px) {
+      .kirana-hero-copy h1 { font-size:35px; }
+      .shop-heading-row { align-items:flex-start;flex-direction:column;gap:4px; }
+      .product-actions-modern { gap:5px!important; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .product-card,.product-image-wrap img,.kirana-hero-cta { transition:none!important; }
+      .product-card:hover,.kirana-hero-cta:hover { transform:none!important; }
+      .blinkit-deal-banner { animation:none!important; }
+    }
+
   </style>
 </head>
 <body>
@@ -157,7 +366,24 @@
       <div class="deal-products-scroll" id="dealProductsScroll"></div>
     </section>
 
-    <div class="shop-heading-row">
+
+    <section class="kirana-premium-hero" aria-label="Aaradhya Kirana welcome">
+      <div class="kirana-hero-copy">
+        <span class="kirana-hero-kicker">AARADHYA KIRANA · DAILY ESSENTIALS</span>
+        <h1>Everyday needs.<br><em>Made easier.</em></h1>
+        <p>Your daily grocery essentials, selected with care and delivered to nearby villages. Browse, choose your quantity and place your order.</p>
+        <a class="kirana-hero-cta" href="#kiranaCollection">SHOP GROCERIES <span>→</span></a>
+        <div class="kirana-hero-note"><span>●</span> Nearby village delivery usually takes 1–2 hours, subject to availability and order confirmation.</div>
+      </div>
+      <div class="kirana-hero-art" aria-hidden="true">
+        <div class="kirana-hero-ring kirana-ring-one"></div>
+        <div class="kirana-hero-ring kirana-ring-two"></div>
+        <div class="kirana-hero-bag">🛍️</div>
+        <span class="kirana-hero-art-label">FRESH · DAILY · LOCAL</span>
+      </div>
+    </section>
+
+    <div class="shop-heading-row" id="kiranaCollection">
       <div>
         <span class="eyebrow">GROCERY & ESSENTIALS</span>
         <h2 style="margin: 6px 0 0;">Kirana Store</h2>
@@ -174,10 +400,10 @@
     <select id="categoryFilter" style="display:none;"><option value="All">All Categories</option></select>
 
     <div class="shop-trust-row">
-      <span>🚚 Free Delivery above ₹500</span>
-      <span>💯 Fresh & Authentic</span>
-      <span>⚡ Same Day Delivery</span>
-      <span>🛡️ 100% Secure</span>
+      <span><b>01</b> Daily Grocery Essentials</span>
+      <span><b>02</b> Nearby Village Delivery</span>
+      <span><b>03</b> Quantity & Price Selection</span>
+      <span><b>04</b> WhatsApp Shop Support</span>
     </div>
 
     <div class="product-grid" id="productGrid"></div>
