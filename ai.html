@@ -119,10 +119,10 @@ window.allProductsForSearch=allProductsForSearch;document.getElementById('aiLoad
       }
       if(/sabse sasta|sasta product|cheapest|lowest price|cheap product|kam price|low price/.test(q)){const prices=items.filter(p=>priceOf(p)!==Infinity).sort((a,b)=>priceOf(a)-priceOf(b));showProducts(prices.slice(0,8),'Catalog ke sabse saste products');return}
       const budgetMatch=q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|(?:under|below|ke andar|within)\s*(\d{2,6})/i);const budget=budgetMatch?Number(budgetMatch[1]||budgetMatch[2]):null;
-      const productWords=/\\b(t[ -]?shirt|tee|shirt|kurti|kurta|jeans|pant|trouser|lower|track ?pant|track ?suit|saree|sari|suit|dress|jacket|hoodie|sweater|sweatshirt|windcheater|shoe|shoes|sandal|slipper|cap|belt|wallet|bag)\\b/i;
+      const productWords=/\b(t[ -]?shirt|tee|shirt|kurti|kurta|jeans|pant|trouser|lower|track ?pant|track ?suit|saree|sari|suit|dress|jacket|hoodie|sweater|sweatshirt|windcheater|shoe|shoes|sandal|slipper|cap|belt|wallet|bag)\b/i;
       const itemMatch=q.match(productWords);
       if(itemMatch){
-        const item=itemMatch[0].toLowerCase().replace(/\\s+/g,' ').replace(/t[ -]?shirt/,'t-shirt');
+        const item=itemMatch[0].toLowerCase().replace(/\s+/g,' ').replace(/t[ -]?shirt/,'t-shirt');
         const aliases={
           'tee':'t-shirt','t shirt':'t-shirt','t-shirt':'t-shirt',
           'track pant':'track','track suit':'track','trouser':'pant',
