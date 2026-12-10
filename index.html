@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://aaradhyamart.netlify.app/">
   <meta name="theme-color" content="#10243b">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2310243b'/><text x='50' y='68' font-size='55' font-family='Georgia' fill='%23c5a36b' text-anchor='middle'>A</text></svg>">
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="./manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -450,15 +450,22 @@
   .home-service-item { opacity:1 !important; filter:none !important; }
 
 
-  /* PWA install banner */
-  .pwa-install-card{display:flex;align-items:center;gap:12px;max-width:1200px;margin:10px auto;padding:12px 16px;border:1px solid rgba(197,163,107,.45);border-radius:14px;background:#f8fafc;color:#10243b;box-shadow:0 6px 20px rgba(16,36,59,.08)}
-  .pwa-install-card[hidden]{display:none!important}
-  .pwa-install-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
-  .pwa-install-copy strong{font-size:14px;color:#10243b}
-  .pwa-install-copy span{font-size:12px;color:#64748b}
-  #pwaInstallButton{border:0;border-radius:999px;background:#10243b;color:#fff;padding:10px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
-  #pwaInstallClose{border:0;background:transparent;color:#64748b;font-size:22px;cursor:pointer;padding:0 4px}
-  @media(max-width:650px){.pwa-install-card{margin:8px 12px;padding:10px;gap:8px}.pwa-install-copy strong{font-size:12px}.pwa-install-copy span{font-size:10px}#pwaInstallButton{padding:9px 12px;font-size:12px}}
+  /* Aaradhya Mart instant PWA install popup */
+  .pwa-install-overlay{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(7,20,35,.78);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:1;visibility:visible}
+  .pwa-install-overlay[hidden]{display:none!important}
+  .pwa-install-dialog{position:relative;width:min(420px,100%);padding:34px 26px 24px;border:1px solid rgba(197,163,107,.55);border-radius:22px;background:#fff;text-align:center;box-shadow:0 24px 75px rgba(0,0,0,.32);animation:pwaInstallPop .28s ease-out}
+  .pwa-install-logo{width:64px;height:64px;margin:0 auto 13px;display:grid;place-items:center;border-radius:18px;background:#10243b;border:2px solid #c5a36b;color:#e8c98f;font: bold 25px Georgia,serif}
+  .pwa-install-eyebrow{font:800 10px Arial,sans-serif;letter-spacing:2px;color:#a17b42}
+  .pwa-install-dialog h2{margin:9px 0 8px;color:#10243b;font:normal 25px Georgia,serif}
+  .pwa-install-description{margin:0 auto 22px;max-width:310px;color:#64748b;font:13px/1.65 Arial,sans-serif}
+  #pwaInstallButton{width:100%;min-height:48px;border:0;border-radius:999px;background:#10243b;color:#fff;padding:13px 18px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 7px 20px rgba(16,36,59,.2)}
+  #pwaInstallButton:disabled{opacity:.65;cursor:default}
+  .pwa-install-help{min-height:30px;margin:12px 0 0;color:#64748b;font:11px/1.5 Arial,sans-serif}
+  .pwa-install-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f5f9;color:#475569;font-size:23px;cursor:pointer}
+  .pwa-install-later{margin-top:8px;border:0;background:transparent;color:#64748b;text-decoration:underline;font-size:12px;cursor:pointer;padding:8px 14px}
+  @keyframes pwaInstallPop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @media(max-width:420px){.pwa-install-dialog{padding:30px 20px 20px;border-radius:19px}.pwa-install-dialog h2{font-size:22px}}
+  @media(prefers-reduced-motion:reduce){.pwa-install-dialog{animation:none}}
 
 
   /* ===== HOMEPAGE PREMIUM UI/UX REFRESH v6 =====
@@ -800,11 +807,18 @@
     </div>
   </header>
 
-  <section id="pwaInstallCard" class="pwa-install-card" hidden aria-live="polite">
-    <div class="pwa-install-copy"><strong>Install Aaradhya Mart</strong><span>Shop faster from your phone's home screen.</span></div>
-    <button id="pwaInstallButton" type="button">Install App</button>
-    <button id="pwaInstallClose" type="button" aria-label="Dismiss install banner">×</button>
-  </section>
+  <div id="pwaInstallCard" class="pwa-install-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pwaInstallTitle">
+    <div class="pwa-install-dialog">
+      <button id="pwaInstallClose" class="pwa-install-x" type="button" aria-label="Close install popup">×</button>
+      <div class="pwa-install-logo">AM</div>
+      <div class="pwa-install-eyebrow">AARADHYA MART APP</div>
+      <h2 id="pwaInstallTitle">Shop faster with our App!</h2>
+      <p class="pwa-install-description">Install Aaradhya Mart on your phone for quick shopping and easy access.</p>
+      <button id="pwaInstallButton" type="button">Install App</button>
+      <p id="pwaInstallHelp" class="pwa-install-help" aria-live="polite">One tap to add Aaradhya Mart to your home screen.</p>
+      <button id="pwaInstallLater" class="pwa-install-later" type="button">Maybe Later</button>
+    </div>
+  </div>
 
   <!-- TRUST BADGES -->
   <div class="trust-badges-bar">
@@ -1724,25 +1738,122 @@
     <button class="ai-fab" id="openAaradhyaAI" type="button" aria-haspopup="dialog" aria-controls="aaradhyaAiDrawer"><span class="ai-dot"></span> Ask Aaradhya</button>
   </div>
 <script>
-(function(){
-  let deferredInstallPrompt=null;
-  const card=document.getElementById('pwaInstallCard');
-  const installBtn=document.getElementById('pwaInstallButton');
-  const closeBtn=document.getElementById('pwaInstallClose');
-  if(!card||!installBtn||!closeBtn)return;
-  window.addEventListener('beforeinstallprompt',function(e){
-    e.preventDefault(); deferredInstallPrompt=e; card.hidden=false;
+/* Aaradhya Mart PWA install controller */
+(function () {
+  'use strict';
+  let deferredInstallPrompt = null;
+  let installRequested = false;
+
+  const card = document.getElementById('pwaInstallCard');
+  const installBtn = document.getElementById('pwaInstallButton');
+  const closeBtn = document.getElementById('pwaInstallClose');
+  const laterBtn = document.getElementById('pwaInstallLater');
+  const help = document.getElementById('pwaInstallHelp');
+  if (!card || !installBtn || !closeBtn || !laterBtn) return;
+
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true;
+
+  const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+  function hideInstallPopup() {
+    card.hidden = true;
+    document.body.classList.remove('pwa-install-open');
+  }
+
+  function showInstallPopup() {
+    if (isStandalone || localStorage.getItem('aaradhyaPwaInstalled') === 'yes') return;
+    if (sessionStorage.getItem('aaradhyaPwaDismissed') === 'yes') return;
+    card.hidden = false;
+    document.body.classList.add('pwa-install-open');
+  }
+
+  async function launchNativeInstall() {
+    if (!deferredInstallPrompt) {
+      if (isIOS) {
+        help.textContent = 'iPhone पर Share बटन दबाएँ, फिर “Add to Home Screen” चुनें।';
+      } else {
+        help.textContent = 'Install option अभी browser से उपलब्ध नहीं हुआ है। थोड़ी देर बाद फिर कोशिश करें।';
+      }
+      return;
+    }
+
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    installBtn.disabled = true;
+    installBtn.textContent = 'Opening…';
+
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        localStorage.setItem('aaradhyaPwaInstalled', 'yes');
+        hideInstallPopup();
+      } else {
+        help.textContent = 'कोई बात नहीं — आप बाद में भी App Install कर सकते हैं।';
+      }
+    } catch (error) {
+      console.warn('PWA install prompt failed:', error);
+      help.textContent = 'Install prompt नहीं खुला। कृपया थोड़ी देर बाद फिर कोशिश करें।';
+    } finally {
+      installBtn.disabled = false;
+      installBtn.textContent = 'Install App';
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installRequested) {
+      installRequested = false;
+      launchNativeInstall();
+    }
   });
-  installBtn.addEventListener('click',async function(){
-    if(!deferredInstallPrompt)return;
-    deferredInstallPrompt.prompt();
-    try{await deferredInstallPrompt.userChoice;}catch(err){}
-    deferredInstallPrompt=null; card.hidden=true;
+
+  installBtn.addEventListener('click', function () {
+    if (deferredInstallPrompt) {
+      launchNativeInstall();
+    } else {
+      installRequested = true;
+      if (isIOS) {
+        help.textContent = 'iPhone पर Share बटन दबाएँ, फिर “Add to Home Screen” चुनें।';
+      } else {
+        help.textContent = 'Chrome install option तैयार कर रहा है। अगर prompt नहीं आता, तो browser में Install App उपलब्ध होने पर फिर कोशिश करें।';
+      }
+    }
   });
-  closeBtn.addEventListener('click',function(){card.hidden=true;});
-  window.addEventListener('appinstalled',function(){card.hidden=true; deferredInstallPrompt=null;});
-  if('serviceWorker' in navigator){
-    window.addEventListener('load',function(){navigator.serviceWorker.register('/service-worker.js', {scope: '/'}).catch(function(err){console.warn('PWA service worker registration failed:',err);});});
+
+  function dismissPopup() {
+    sessionStorage.setItem('aaradhyaPwaDismissed', 'yes');
+    hideInstallPopup();
+  }
+  closeBtn.addEventListener('click', dismissPopup);
+  laterBtn.addEventListener('click', dismissPopup);
+  card.addEventListener('click', function (event) {
+    if (event.target === card) dismissPopup();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    localStorage.setItem('aaradhyaPwaInstalled', 'yes');
+    deferredInstallPrompt = null;
+    hideInstallPopup();
+  });
+
+  // Show the custom popup immediately on first page visit, unless already installed/dismissed.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', showInstallPopup, { once: true });
+  } else {
+    showInstallPopup();
+  }
+
+  // Register the root-scoped service worker on the Netlify domain.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+        .catch(function (error) { console.warn('PWA service worker registration failed:', error); });
+    }, { once: true });
   }
 })();
 </script>
