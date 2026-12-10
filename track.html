@@ -68,6 +68,7 @@
     @media(max-width:480px){#reviewModal{padding:12px!important}#reviewModal>div{padding:20px!important;border-radius:14px}#reviewModal button{min-height:44px}}
   </style>
 
+  <link rel="stylesheet" href="./bottom-nav.css">
 </head>
 <body class="track-page">
   <header class="site-header">
@@ -314,5 +315,6 @@
     const param = new URLSearchParams(location.search).get("order");
     if (param) { document.getElementById("trackOrderId").value = normalizeOrderId(param); setTimeout(trackOrder, 250); }
   </script>
+  <script src="./bottom-nav.js" defer></script>
 </body>
 </html>
