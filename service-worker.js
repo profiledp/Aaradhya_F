@@ -1,6 +1,6 @@
 /* Aaradhya Mart PWA Service Worker — Netlify root deployment */
-const CACHE_NAME = 'aaradhya-mart-pwa-v2';
-const CORE_ASSETS = ['/', '/index.html', '/manifest.json'];
+const CACHE_NAME = 'aaradhya-mart-pwa-v3';
+const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
