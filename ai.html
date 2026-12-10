@@ -119,6 +119,25 @@ window.allProductsForSearch=allProductsForSearch;document.getElementById('aiLoad
       }
       if(/sabse sasta|sasta product|cheapest|lowest price|cheap product|kam price|low price/.test(q)){const prices=items.filter(p=>priceOf(p)!==Infinity).sort((a,b)=>priceOf(a)-priceOf(b));showProducts(prices.slice(0,8),'Catalog ke sabse saste products');return}
       const budgetMatch=q.match(/(?:₹|rs\.?|rupees?\s*)(\d{2,6})|(?:under|below|ke andar|within)\s*(\d{2,6})/i);const budget=budgetMatch?Number(budgetMatch[1]||budgetMatch[2]):null;
+      const productWords=/\\b(t[ -]?shirt|tee|shirt|kurti|kurta|jeans|pant|trouser|lower|track ?pant|track ?suit|saree|sari|suit|dress|jacket|hoodie|sweater|sweatshirt|windcheater|shoe|shoes|sandal|slipper|cap|belt|wallet|bag)\\b/i;
+      const itemMatch=q.match(productWords);
+      if(itemMatch){
+        const item=itemMatch[0].toLowerCase().replace(/\\s+/g,' ').replace(/t[ -]?shirt/,'t-shirt');
+        const aliases={
+          'tee':'t-shirt','t shirt':'t-shirt','t-shirt':'t-shirt',
+          'track pant':'track','track suit':'track','trouser':'pant',
+          'sari':'saree','shoe':'shoes'
+        };
+        const term=aliases[item]||item;
+        const found=items.filter(p=>{
+          const hay=productText(p).toLowerCase();
+          if(term==='track')return /track|sports/.test(hay);
+          return hay.includes(term) || (term==='pant' && /trouser|formal pant/.test(hay));
+        });
+        if(found.length){showProducts(found,'Aaradhya Mart mein '+item+' ke available products');}
+        else{addMessage('Aap '+item+' dekhna chahte hain. Abhi website catalog mein is naam se product match nahi mila. Aap doosra naam try karein ya WhatsApp Support se availability confirm karein.','bot');}
+        return;
+      }
       const categoryWords=[['winter',/winter|hoodie|jacket|sweater|sweatshirt|windcheater/],['men',/men|mens|male|ladk|boy|boys/],['women',/women|womens|female|ladki|girl|girls|saree/],['kids',/kids|child|children|baby/],['sports',/sports|track|gym|activewear/],['footwear',/footwear|shoes|shoe|sandal|slipper/],['accessories',/accessor|belt|wallet|cap|bag|watch/]];
       const cat=categoryWords.find(x=>x[1].test(q));
       if(budget!==null||/500 ke andar|under 500|below 500|budget|affordable|kam budget/.test(q)){
@@ -133,7 +152,7 @@ window.allProductsForSearch=allProductsForSearch;document.getElementById('aiLoad
         showProducts(found,'Aapki product search ke results');return;
       }
       if(/category|kya milta|products|product|kapde|collection|catalog/.test(q)){addMessage('Aaradhya Mart ke products dekhne ke liye product ka naam, category ya budget likhein. Main website catalog mein search karunga.','bot');return}
-      if(/hello|hi|namaste|hey|good morning|good evening/.test(q)){addMessage('Namaste 🙏 Welcome to Aaradhya Mart! Main products, price, offers, orders, delivery, payment, return/exchange aur customer support mein help kar sakta hoon. Aap kya jaanna chahenge?','bot');return}
+      if(/\b(?:hello|hi|namaste|hey|good morning|good evening)\b/.test(q)){addMessage('Namaste 🙏 Welcome to Aaradhya Mart! Main products, price, offers, orders, delivery, payment, return/exchange aur customer support mein help kar sakta hoon. Aap kya jaanna chahenge?','bot');return}
       addMessage('Maaf kijiye, main sirf Aaradhya Mart se jude sawaalon mein madad kar sakta hoon — jaise Products, Price, Offers, Orders, Delivery, Payment, Return / Exchange aur Support. Kripya Aaradhya Mart se sambandhit sawaal poochhein. 😊','bot');
     }
     window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='AARADHYA_AI_QUESTION')return;input.value=String(e.data.question||'').slice(0,300);form.requestSubmit();});
