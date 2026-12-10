@@ -1,0 +1,106 @@
+/* Aaradhya Mart — Shared Bottom Navigation
+   Mobile-only: visible at viewport widths <= 768px.
+   Desktop: completely hidden.
+*/
+.am-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .am-bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 99990;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 2px;
+    min-height: 64px;
+    padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    background: #10243b;
+    border-top: 1px solid #c5a36b;
+    box-shadow: 0 -5px 22px rgba(16, 36, 59, .16);
+    font-family: Arial, sans-serif;
+  }
+
+  .am-bottom-nav *,
+  .am-bottom-nav *::before,
+  .am-bottom-nav *::after {
+    box-sizing: border-box;
+  }
+
+  .am-bottom-nav__item {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 1px;
+    border-radius: 9px;
+    color: #d5dce5;
+    text-decoration: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .am-bottom-nav__item.is-active {
+    color: #e4c98d;
+    background: rgba(255,255,255,.08);
+  }
+
+  .am-bottom-nav__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 25px;
+    font-size: 21px;
+    line-height: 1;
+  }
+
+  .am-bottom-nav__label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    color: inherit;
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 650;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .am-bottom-nav__badge {
+    position: absolute;
+    top: -6px;
+    right: -9px;
+    display: inline-flex;
+    min-width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 1px solid #10243b;
+    border-radius: 999px;
+    background: #e4c98d;
+    color: #10243b;
+    font-size: 9px;
+    font-weight: 800;
+  }
+
+  .am-bottom-nav__badge[hidden] {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .am-bottom-nav__item { transition: none !important; }
+}
