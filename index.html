@@ -596,6 +596,14 @@
     .ai-fab:hover,.ai-dock-link:hover{transform:translateY(-2px)}.ai-fab .ai-dot{width:9px;height:9px;background:#55df9b;border-radius:50%;box-shadow:0 0 0 4px rgba(85,223,155,.15)}
     .ai-dock-link{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;text-decoration:none;transition:transform .2s;flex:0 0 auto}
     .ai-dock-link.track{background:#f1f5f9;color:#10243b}.ai-dock-link.whatsapp{background:#25D366;color:#fff}.ai-dock-link svg{width:21px;height:21px;display:block}
+    /* Mobile-only compact Call button */
+    .ai-dock-link.call{display:none;background:#10243b;color:#fff;border:1px solid #c5a36b}
+    .ai-dock-link.call svg{width:19px;height:19px}
+    @media(max-width:600px){
+      .ai-dock-link.call{display:grid;width:36px;height:36px}
+      .ai-dock-link.call svg{width:18px;height:18px}
+    }
+
     .ai-dock-link .dock-tip{position:absolute;bottom:calc(100% + 9px);background:#10243b;color:#fff;padding:5px 8px;border-radius:6px;font-size:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
     .ai-dock-link:hover .dock-tip{opacity:1}
     @media(max-width:600px){.ai-launcher-dock{right:8px;bottom:82px;gap:5px;padding:5px}.ai-fab{padding:10px 12px;font-size:12px}.ai-dock-link{width:36px;height:36px}.ai-dock-link svg{width:19px;height:19px}}
@@ -1731,6 +1739,10 @@
   <div class="ai-launcher-dock" aria-label="Quick support actions">
     <a class="ai-dock-link track" href="track.html" aria-label="Track Order" title="Track Order">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v11H3z"/><path d="M14 10h4l3 3v5h-7z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="17.5" cy="18.5" r="1.5"/></svg><span class="dock-tip">Track Order</span>
+    </a>
+    <a class="ai-dock-link call" href="tel:+918931911428" aria-label="Call Aaradhya Mart" title="Call Aaradhya Mart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="dock-tip">Call Aaradhya Mart</span>
     </a>
     <a class="ai-dock-link whatsapp" href="https://wa.me/918931911428?text=Namaste%2C%20Aaradhya%20Mart%20se%20support%20chahiye." target="_blank" rel="noopener" aria-label="WhatsApp Support" title="WhatsApp Support">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2.7A13.2 13.2 0 0 0 4.7 22.7L3 29l6.5-1.7A13.2 13.2 0 1 0 16 2.7zm0 2.4a10.8 10.8 0 0 1 0 21.6c-1.8 0-3.6-.5-5.1-1.3l-.4-.2-3.8 1 1-3.7-.3-.5A10.8 10.8 0 0 1 16 5.1zm-5.1 5.7c-.3 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.7.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.7-.4l-2.1-1c-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-.9-2.2c-.2-.5-.4-.5-.6-.5z"/></svg><span class="dock-tip">WhatsApp Support</span>
