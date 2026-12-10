@@ -149,6 +149,7 @@
     }
     @media (prefers-reduced-motion: reduce) { .quick-action-card, .support-card, .support-hero-cta { transition: none; } }
   </style>
+  <link rel="stylesheet" href="./bottom-nav.css">
 </head>
 <body>
   <header class="site-header">
@@ -278,5 +279,6 @@
     import { updateCartBadge } from "./shared.js";
     document.addEventListener("DOMContentLoaded", updateCartBadge);
   </script>
+  <script src="./bottom-nav.js" defer></script>
 </body>
 </html>
