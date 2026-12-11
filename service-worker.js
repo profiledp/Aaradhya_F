@@ -1,47 +1,50 @@
-/* Aaradhya Mart PWA Service Worker — Netlify root deployment */
-const CACHE_NAME = 'aaradhya-mart-pwa-v3';
-const CORE_ASSETS = ['./', './index.html', './manifest.json'];
-self.addEventListener('install', (event) => {
+/* Aaradhya Mart PWA Service Worker — root and GitHub Pages project-path safe */
+const CACHE_NAME = 'aaradhya-mart-pwa-v4';
+const BASE_URL = new URL('./', self.registration.scope);
+const CORE_ASSETS = [
+  new URL('./', BASE_URL).href,
+  new URL('index.html', BASE_URL).href,
+  new URL('manifest.json', BASE_URL).href,
+  new URL('icons/icon-192.png', BASE_URL).href,
+  new URL('icons/icon-512.png', BASE_URL).href
+];
+self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await Promise.all(CORE_ASSETS.map(async (url) => {
-      try { const response = await fetch(url, { cache: 'reload' }); if (response.ok) await cache.put(url, response); }
-      catch (error) { /* allow install to complete if a core request is offline */ }
+    await Promise.all(CORE_ASSETS.map(async url => {
+      try { const res = await fetch(url, {cache:'reload'}); if (res.ok) await cache.put(url, res); } catch(e) {}
     }));
     await self.skipWaiting();
   })());
 });
-self.addEventListener('activate', (event) => {
+self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith('aaradhya-mart-pwa-') && key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await Promise.all(keys.filter(k => k.startsWith('aaradhya-mart-pwa-') && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
-self.addEventListener('fetch', (event) => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  const url = new URL(request.url);
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response.ok) { const cache = await caches.open(CACHE_NAME); await cache.put(request, response.clone()); }
-        return response;
-      } catch (error) {
-        return (await caches.match(request)) || (await caches.match('/index.html')) || (await caches.match('/')) || Response.error();
-      }
-    })());
-    return;
-  }
   event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
     try {
-      const response = await fetch(request);
-      if (response.ok && (response.type === 'basic' || response.type === 'cors')) { const cache = await caches.open(CACHE_NAME); await cache.put(request, response.clone()); }
-      return response;
-    } catch (error) { return Response.error(); }
+      const res = await fetch(req);
+      if (res.ok && (res.type === 'basic' || res.type === 'cors')) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(req, res.clone());
+      }
+      return res;
+    } catch (e) {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      if (req.mode === 'navigate') {
+        const home = await caches.match(new URL('index.html', BASE_URL).href);
+        if (home) return home;
+      }
+      return Response.error();
+    }
   })());
 });
