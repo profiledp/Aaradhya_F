@@ -1,8 +1,8 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "Aaradhya Mart",
-  "short_name": "Aaradhya Mart",
-  "description": "Shop fashion, printing services and daily essentials at Aaradhya Mart.",
+  "short_name": "Aaradhya",
+  "description": "Shop Fashion, Kirana essentials and Print services at Aaradhya Mart.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -23,7 +23,7 @@
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
